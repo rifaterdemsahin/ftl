@@ -260,9 +260,16 @@
         <button id="btn-ortho-toggle">▶️ Start 90° Engine</button>
         <button id="btn-ortho-flip" style="background:linear-gradient(135deg,#7c3aed,#ec4899);">📐 Switch 90° Plane Now!</button>
         <button id="btn-ortho-auto" style="background:#1e293b;">🔁 Auto-Switch 90°: OFF</button>
+        <div style="flex:1; min-width:210px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:8px 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <label for="sl-balls">🔴🔵 Number of Balls</label>
+            <span id="val-balls" style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">4 Balls</span>
+          </div>
+          <input type="range" id="sl-balls" min="1" max="8" step="1" value="4" style="width:100%; accent-color:var(--cyan);" />
+        </div>
       </div>
       <div id="ortho-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
-        Plane: 0° | Hull Turn Angle: 0° | System CoM: (440.0, 150.0) (Zero Linear Drift!)
+        Balls: 4 | Plane: 0° | Hull Turn Angle: 0° | Wobble: 0.0 px | Linear Drift: 0.00 px
       </div>
     </section>
 
@@ -329,6 +336,15 @@
       btnAuto.textContent = autoFlip ? '🔁 Auto-Switch 90°: ON' : '🔁 Auto-Switch 90°: OFF';
     });
 
+    const slBalls = document.getElementById('sl-balls');
+    const ballColors = ['#fb7185', '#38bdf8', '#34d399', '#fbbf24', '#c084fc', '#f472b6', '#22d3ee', '#a3e635'];
+    let ballCount = parseInt(slBalls.value, 10);
+
+    slBalls.addEventListener('input', () => {
+      ballCount = parseInt(slBalls.value, 10);
+      document.getElementById('val-balls').textContent = `${ballCount} Ball${ballCount > 1 ? 's' : ''}`;
+    });
+
     const comX = 440, comY = 150, R = 85;
     let last = performance.now();
 
@@ -347,21 +363,30 @@
         }
       }
 
-      // Smoothly gimbal toward targetPlane; plane change induces hull torque!
+      // Smoothly gimbal toward targetPlane; plane change induces hull torque proportional to ballCount!
       const prevPlane = currentPlane;
       currentPlane += (targetPlane - currentPlane) * Math.min(1, dt * 8);
       const dPlane = currentPlane - prevPlane;
-      hullTurn -= dPlane * 0.75; // Gyroscopic reaction kick on hull!
+      hullTurn -= dPlane * (0.28 * ballCount);
 
-      // Ball position in rotated orbital plane
-      const rx = Math.cos(ballTheta) * R;
-      const ry = Math.sin(ballTheta) * 26;
-      const bx = rx * Math.cos(currentPlane) - ry * Math.sin(currentPlane);
-      const by = rx * Math.sin(currentPlane) + ry * Math.cos(currentPlane);
+      // Compute positions for all N balls evenly spaced in phase
+      const ballOffsets = [];
+      let sumBx = 0, sumBy = 0;
+      for (let i = 0; i < ballCount; i++) {
+        const ang = ballTheta + (i * Math.PI * 2) / ballCount;
+        const rx = Math.cos(ang) * R;
+        const ry = Math.sin(ang) * 26;
+        const bx = rx * Math.cos(currentPlane) - ry * Math.sin(currentPlane);
+        const by = rx * Math.sin(currentPlane) + ry * Math.cos(currentPlane);
+        ballOffsets.push({ bx, by, color: ballColors[i % ballColors.length] });
+        sumBx += bx;
+        sumBy += by;
+      }
 
-      // Hull wobbles slightly opposite to keep CoM fixed
-      const sphereX = comX - 0.14 * bx;
-      const sphereY = comY - 0.14 * by;
+      // Hull shifts opposite to keep total CoM fixed
+      const sphereX = comX - 0.12 * sumBx;
+      const sphereY = comY - 0.12 * sumBy;
+      const wobble = Math.hypot(sphereX - comX, sphereY - comY);
 
       ctx.fillStyle = '#03060d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -404,11 +429,13 @@
       ctx.stroke();
       ctx.restore();
 
-      // Ball
-      ctx.fillStyle = '#fb7185';
-      ctx.beginPath();
-      ctx.arc(sphereX + bx, sphereY + by, 10, 0, Math.PI * 2);
-      ctx.fill();
+      // Draw all N balls
+      ballOffsets.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(sphereX + b.bx, sphereY + b.by, 9, 0, Math.PI * 2);
+        ctx.fill();
+      });
 
       // CoM dot
       ctx.fillStyle = '#fbbf24';
@@ -417,7 +444,7 @@
       ctx.fill();
 
       document.getElementById('ortho-msg').textContent =
-        `Plane: ${Math.round(currentPlane * 57.3)}° | Hull Gyro Turn: ${Math.round(hullTurn * 57.3)}° | Fixed CoM: (${comX}, ${comY}) | Linear Drift: 0.00 px`;
+        `Balls: ${ballCount} | Plane: ${Math.round(currentPlane * 57.3)}° | Gyro Turn: ${Math.round(hullTurn * 57.3)}° | Wobble: ${wobble.toFixed(1)} px | Linear Drift: 0.00 px`;
 
       requestAnimationFrame(loop);
     }

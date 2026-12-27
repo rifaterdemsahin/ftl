@@ -1,5 +1,5 @@
 (function renderSharedChrome() {
-  const LAST_DEPLOYED = '2026-12-27 12:49 UTC';
+  const LAST_DEPLOYED = '2026-12-27 12:55 UTC';
 
   const mount = document.getElementById('shared-header');
   if (mount) {
