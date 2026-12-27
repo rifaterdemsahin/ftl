@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧲 AI Nuclear Magnetic Stiction Spaceship Theory // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(251, 113, 133, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--rose);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--rose);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cyan);
+    }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .verdict-grid { grid-template-columns: 1fr; } }
+
+    .verdict-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .verdict-card.no { border-top: 3px solid var(--rose); }
+    .verdict-card.yes { border-top: 3px solid var(--emerald); }
+    .verdict-card p { font-size: 0.9rem; color: var(--muted); }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+
+    footer {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="🧲 AI NUCLEAR MAGNETIC STICTION THEORY"
+         data-subtitle="☢️ Can Internal Magnetic Balls, AI Control &amp; Stiction Move a Closed Spaceship?"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">🧪 Thought Experiment // Reactionless Drive Investigation</div>
+      <h2>The Theory: Place magnets in a nuclear spaceship, let AI fire magnetic balls into the inner walls &amp; use stiction + rotation to move. 🤔</h2>
+      <p>
+        This is one of the most famous engineering thought experiments in propulsion! 🚀 Let's simulate what happens
+        inside the hull and evaluate with strict physics: <strong>Is net linear motion possible? What works, what fails, and what are the exact constraints?</strong>
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // Proposed AI Nuclear Magnetic-Stiction Ship</h3>
+        <span class="badge">🔍 Closed-System Momentum Audit</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 240" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Outer Hull -->
+          <rect x="60" y="24" width="840" height="190" rx="28" fill="#0b1120" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="86" y="48" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">🛸 CLOSED SPACESHIP HULL (System Boundary)</text>
+
+          <!-- Nuclear Reactor -->
+          <rect x="95" y="76" width="150" height="96" rx="10" fill="#11192c" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="110" y="102" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">☢️ NUCLEAR</text>
+          <text x="110" y="120" fill="#e2e8f0" font-family="monospace" font-size="11">Fission Power</text>
+          <text x="110" y="140" fill="#94a3b8" font-family="monospace" font-size="10">Generates GW</text>
+
+          <!-- AI Controller -->
+          <rect x="285" y="76" width="155" height="96" rx="10" fill="#11192c" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="300" y="102" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">🤖 AI BRAIN</text>
+          <text x="300" y="120" fill="#e2e8f0" font-family="monospace" font-size="11">Pulse Timing</text>
+          <text x="300" y="140" fill="#94a3b8" font-family="monospace" font-size="10">Coils + Spin</text>
+
+          <!-- Magnetic Coils & Ball -->
+          <rect x="480" y="76" width="185" height="96" rx="10" fill="#11192c" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="495" y="102" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">🧲 COILS &amp; BALL</text>
+          <circle cx="535" cy="134" r="10" fill="#fb7185"/>
+          <line x1="548" y1="134" x2="625" y2="134" stroke="#34d399" stroke-width="2.5"/>
+          <text x="495" y="160" fill="#fb7185" font-family="monospace" font-size="10">Recoil -F on Hull!</text>
+
+          <!-- Inner Stiction Wall -->
+          <rect x="705" y="76" width="160" height="96" rx="10" fill="#11192c" stroke="#34d399" stroke-width="1.8"/>
+          <text x="720" y="102" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">🧱 STICTION WALL</text>
+          <text x="720" y="122" fill="#e2e8f0" font-family="monospace" font-size="11">Impact + Brake</text>
+          <text x="720" y="142" fill="#fb7185" font-family="monospace" font-size="10">Force +F cancels -F</text>
+          <text x="720" y="158" fill="#fbbf24" font-family="monospace" font-size="10">Energy → Heat 🔥</text>
+
+          <!-- Arrows -->
+          <line x1="245" y1="124" x2="285" y2="124" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="440" y1="124" x2="480" y2="124" stroke="#c084fc" stroke-width="2"/>
+          <line x1="665" y1="124" x2="705" y2="124" stroke="#38bdf8" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CLOSED-BOX SIMULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Live Closed-Hull Momentum Simulator</h3>
+        <span class="badge">⚖️ Watch the Center of Mass (Gold Crosshair)</span>
+      </div>
+      <canvas id="boxCanvas" width="880" height="250"></canvas>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px;">
+        <button id="btn-fire-ball">🧲 Fire Magnetic Ball Forward!</button>
+        <button id="btn-spin-wheel" style="background:linear-gradient(135deg,#059669,#0284c7);">🔄 Spin Internal Rotor (Rotate Ship)</button>
+        <span id="sim-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted);">
+          Center of Mass X: 440.0 px (Stationary!)
+        </span>
+      </div>
+    </section>
+
+    <!-- VERDICT -->
+    <div class="verdict-grid">
+      <article class="verdict-card no">
+        <h3>❌ Linear Motion in Empty Space: NOT Possible</h3>
+        <p>
+          <strong>1. Newton's 3rd Law &amp; Momentum Conservation:</strong> When the AI fires a magnetic ball toward the
+          front wall (+p), the magnetic coils push the spaceship backward (−p). When the ball stops via stiction on the
+          front wall, it transfers +p to the hull, bringing the ship back to a halt. The <strong>Center of Mass</strong>
+          never accelerates!
+        </p>
+        <p>
+          <strong>2. Thermodynamic Constraint:</strong> Nuclear energy used to accelerate and brake the balls via
+          stiction turns into <strong>waste heat</strong>. Without air in space, the ship must radiate that heat away.
+        </p>
+        <div class="eq">p_total = M_ship·v_ship + m_ball·v_ball = 0  ⇒  Δx_CoM = 0</div>
+      </article>
+
+      <article class="verdict-card yes">
+        <h3>✅ Rotation &amp; External-Field Motion: POSSIBLE!</h3>
+        <p>
+          <strong>1. Internal Rotation Works (Reaction Wheels):</strong> If the AI spins and brakes internal magnetic
+          flywheels/balls in a circle, the ship rotates in the opposite direction! Real spacecraft (Hubble, JWST) use
+          this exact principle to aim without fuel.
+        </p>
+        <p>
+          <strong>2. How to Make Linear Motion Work:</strong> You must open the box—either eject mass/photons outside
+          the hull, or place the magnets <strong>outside in space</strong> (e.g., an Electrodynamic Tether pushing
+          against Earth's magnetic field, or a stationary orbital Maglev track).
+        </p>
+        <div class="eq">L_total = I_ship·ω_ship + I_rotor·ω_rotor = 0  (Attitude Control ✅)</div>
+      </article>
+    </div>
+
+    <footer>
+      <div>🧲 FTL // Beyond the Stars — Internal Magnetic Stiction Theory</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">🛸 ← Back to FTL Simulation Lab</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('boxCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const M_ship = 10;
+    const m_ball = 2;
+    let shipX = 440;
+    let shipV = 0;
+    let shipAngle = 0;
+    let ballOffset = -70; // relative to shipX
+    let ballV = 0;
+    let ballActive = false;
+
+    document.getElementById('btn-fire-ball').addEventListener('click', () => {
+      if (ballActive) return;
+      ballOffset = -70;
+      ballV = 180;
+      shipV = -(m_ball / M_ship) * ballV;
+      ballActive = true;
+    });
+
+    document.getElementById('btn-spin-wheel').addEventListener('click', () => {
+      shipAngle += 0.35;
+    });
+
+    let last = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      if (ballActive) {
+        shipX += shipV * dt;
+        ballOffset += (ballV - shipV) * dt;
+        if (ballOffset >= 70) {
+          // Ball hits stiction wall and stops relative to ship!
+          ballOffset = 70;
+          ballV = 0;
+          shipV = 0;
+          ballActive = false;
+        }
+      }
+
+      const comX = (M_ship * shipX + m_ball * (shipX + ballOffset)) / (M_ship + m_ball);
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw CoM reference line
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(comX, 20);
+      ctx.lineTo(comX, 230);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw ship hull
+      ctx.save();
+      ctx.translate(shipX, 125);
+      ctx.rotate(shipAngle);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(-100, -50, 200, 100);
+      ctx.strokeRect(-100, -50, 200, 100);
+
+      // Ball inside
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(ballOffset, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillText(`System CoM: ${comX.toFixed(1)} px`, comX - 65, 22);
+
+      document.getElementById('sim-msg').textContent =
+        `Hull X: ${shipX.toFixed(1)} px | System Center of Mass: ${comX.toFixed(1)} px (Zero Net Displacement!)`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

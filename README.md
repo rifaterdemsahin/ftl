@@ -9,6 +9,8 @@
 - ⚖️ **Newton, Thermodynamics & Space Constraints:** [physics-laws.html](https://ftl-beyond-stars.fly.dev/physics-laws.html) — Newton's Laws of Motion, Laws of Thermodynamics, Tsiolkovsky Rocket Equation simulator, deep-space constraints, and physics architecture diagram.
 - 🚀 **Current Propulsion Technologies:** [propulsion.html](https://ftl-beyond-stars.fly.dev/propulsion.html) — Chemical, Ion/Hall-Effect, Nuclear Thermal/Electric, Laser-Beamed Sails, Fusion, and Antimatter/FTL comparison with propulsion system diagrams.
 - 🎬 **Science Fiction FTL Solutions:** [sci-fi.html](https://ftl-beyond-stars.fly.dev/sci-fi.html) — How Star Trek, Star Wars, Dune, Battlestar Galactica, Interstellar, and The Expanse solve interstellar travel and how each maps to real physics.
+- 🛹 **Skateboard & Stiction Physics:** [skateboard.html](https://ftl-beyond-stars.fly.dev/skateboard.html) — Interactive simulation of static friction (stiction), grip vs. slip, and why external ground reaction is required for motion.
+- 🧲 **AI Nuclear Magnetic Stiction Spaceship Theory:** [internal-stiction-theory.html](https://ftl-beyond-stars.fly.dev/internal-stiction-theory.html) — Analysis & closed-hull simulator testing whether AI-accelerated magnetic balls hitting internal stiction walls can move a nuclear spaceship (why linear CoM stays 0 while internal rotation works).
 
 ## 💻 Local Development
 

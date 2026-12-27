@@ -4,10 +4,12 @@
 
   const path = window.location.pathname.split('/').pop() || 'index.html';
   const links = [
-    { href: 'index.html', label: '🛸 FTL Simulation Lab' },
-    { href: 'physics-laws.html', label: '⚖️ Newton & Thermodynamics' },
-    { href: 'propulsion.html', label: '🚀 Current Propulsion' },
-    { href: 'sci-fi.html', label: '🎬 Sci-Fi FTL' }
+    { href: 'index.html', label: '🛸 FTL Lab' },
+    { href: 'physics-laws.html', label: '⚖️ Newton & Thermo' },
+    { href: 'propulsion.html', label: '🚀 Propulsion' },
+    { href: 'sci-fi.html', label: '🎬 Sci-Fi FTL' },
+    { href: 'skateboard.html', label: '🛹 Skateboard Stiction' },
+    { href: 'internal-stiction-theory.html', label: '🧲 AI Stiction Theory' }
   ];
 
   const subtitle = mount.dataset.subtitle || '🌌 Spacetime Metric Simulation & Interstellar Drive Architecture';
