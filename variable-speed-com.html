@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚡🔴🔵 2 Balls Variable Speeds &amp; Center of Mass // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(251, 191, 36, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--amber);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.yes { border-top: 3px solid var(--emerald); }
+    .card.no { border-top: 3px solid var(--rose); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="⚡🔴🔵 VARIABLE SPEEDS &amp; CENTER OF MASS"
+         data-subtitle="⚖️ If 2 Balls Move at Different Variable Speeds, Does the Center of Mass Change?"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">⚖️ Center of Mass Audit // Variable Speed 2-Ball Test</div>
+      <h2>If 2 balls move at different variable speeds, does the hull move as the Center of Mass shifts? 🤔</h2>
+      <p>
+        <strong>Great observation:</strong> When Ball 1 moves fast and Ball 2 moves slowly (or at different variable
+        speeds), the <strong>hull DOES shift</strong> in the opposite direction! However, the <strong>Total System
+        Center of Mass (Hull + Ball 1 + Ball 2)</strong> never moves—it stays locked in place! 🎯
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // Hull Shift vs. Fixed System Center of Mass</h3>
+        <span class="badge">⚖️ M·Δx_hull + m₁·Δx₁ + m₂·Δx₂ = 0</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 200" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Hull -->
+          <rect x="260" y="34" width="440" height="132" rx="18" fill="#0b1120" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="280" y="56" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">🛸 HULL SHIFTS LEFT (-Δx_hull) WHEN BALLS SHIFT RIGHT</text>
+
+          <!-- Ball 1 Fast -->
+          <circle cx="585" cy="92" r="11" fill="#fb7185"/>
+          <line x1="490" y1="92" x2="570" y2="92" stroke="#fb7185" stroke-width="2.5"/>
+          <text x="480" y="80" fill="#fb7185" font-family="monospace" font-size="10">🔴 Ball 1 (Fast v₁(t))</text>
+
+          <!-- Ball 2 Slow -->
+          <circle cx="430" cy="130" r="11" fill="#38bdf8"/>
+          <line x1="430" y1="130" x2="475" y2="130" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="345" y="150" fill="#38bdf8" font-family="monospace" font-size="10">🔵 Ball 2 (Slow v₂(t))</text>
+
+          <!-- Fixed CoM line -->
+          <line x1="480" y1="14" x2="480" y2="186" stroke="#fbbf24" stroke-dasharray="5 4" stroke-width="2"/>
+          <text x="490" y="24" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">🟡 SYSTEM CoM (NEVER MOVES!)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE VARIABLE SPEED SIMULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Live 2-Ball Variable Speed Simulator</h3>
+        <span class="badge" id="var-badge">⏸️ STOPPED</span>
+      </div>
+      <canvas id="varCanvas" width="880" height="260"></canvas>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-top:14px; align-items:center;">
+        <div>
+          <button id="btn-var-toggle" style="width:100%;">▶️ Start Variable Speeds</button>
+        </div>
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <label for="sl-v1">🔴 Ball 1 Speed (v₁)</label>
+            <span id="val-v1" style="font-family:var(--font-mono); color:var(--rose); font-weight:700;">220 px/s</span>
+          </div>
+          <input type="range" id="sl-v1" min="20" max="350" step="10" value="220" style="width:100%; accent-color:var(--rose);" />
+        </div>
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <label for="sl-v2">🔵 Ball 2 Speed (v₂)</label>
+            <span id="val-v2" style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">70 px/s</span>
+          </div>
+          <input type="range" id="sl-v2" min="20" max="350" step="10" value="70" style="width:100%; accent-color:var(--cyan);" />
+        </div>
+      </div>
+      <div id="var-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Hull X: 440.0 px (Shift: 0.0 px) | System CoM: 440.0 px (Locked!)
+      </div>
+    </section>
+
+    <!-- EXPLANATION -->
+    <div class="grid-2">
+      <article class="card yes">
+        <h3>✅ Why the HULL Moves Temporarily</h3>
+        <p>
+          If Ball 1 moves right at 220 px/s while Ball 2 moves left at only 70 px/s, the internal balls have a net
+          shift to the right. To keep total momentum zero, the <strong>hull shifts left</strong>! So yes—you will see
+          the outer hull move back and forth whenever the two balls have unequal speeds.
+        </p>
+        <div class="eq">Δx_hull = -(m₁·Δx₁ + m₂·Δx₂) / M_hull</div>
+      </article>
+
+      <article class="card no">
+        <h3>❌ Why the SYSTEM Center of Mass Never Moves</h3>
+        <p>
+          Because the hull can only shift by a tiny fraction of its own internal length (before Ball 1 hits the wall and
+          has to return), the <strong>combined Center of Mass (Hull + Balls)</strong> stays at the exact same coordinate
+          in space. Variable speeds create <em>bounded hull oscillation</em>, never interstellar travel.
+        </p>
+        <div class="eq">X_CoM = (M·x_hull + m₁·x₁ + m₂·x₂) / (M+m₁+m₂) = const</div>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('varCanvas');
+    const ctx = canvas.getContext('2d');
+    const btnToggle = document.getElementById('btn-var-toggle');
+    const badge = document.getElementById('var-badge');
+    const slV1 = document.getElementById('sl-v1');
+    const slV2 = document.getElementById('sl-v2');
+
+    let running = false;
+    let b1 = 0, dir1 = 1;
+    let b2 = 0, dir2 = -1;
+
+    slV1.addEventListener('input', () => {
+      document.getElementById('val-v1').textContent = `${slV1.value} px/s`;
+    });
+    slV2.addEventListener('input', () => {
+      document.getElementById('val-v2').textContent = `${slV2.value} px/s`;
+    });
+
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? '⏹️ Stop Variable Speeds' : '▶️ Start Variable Speeds';
+      btnToggle.style.background = running
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+      badge.textContent = running ? '🟢 RUNNING' : '⏸️ STOPPED';
+    });
+
+    const comX = 440;
+    const M = 10, m1 = 2, m2 = 2;
+    const limit = 110;
+
+    let last = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      if (running) {
+        const v1 = parseInt(slV1.value, 10);
+        const v2 = parseInt(slV2.value, 10);
+        b1 += dir1 * v1 * dt;
+        b2 += dir2 * v2 * dt;
+
+        if (b1 >= limit) { b1 = limit; dir1 = -1; }
+        if (b1 <= -limit) { b1 = -limit; dir1 = 1; }
+        if (b2 >= limit) { b2 = limit; dir2 = -1; }
+        if (b2 <= -limit) { b2 = -limit; dir2 = 1; }
+      }
+
+      // Hull shifts so total CoM stays at comX
+      const hullX = comX - (m1 * b1 + m2 * b2) / (M + m1 + m2);
+      const hullShift = hullX - comX;
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Fixed CoM line
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(comX, 16); ctx.lineTo(comX, 244);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Hull
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(hullX - 135, 65, 270, 130);
+      ctx.strokeRect(hullX - 135, 65, 270, 130);
+
+      // Ball 1 (Red)
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(hullX + b1, 105, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ball 2 (Blue)
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(hullX + b2, 155, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillText(`System CoM: ${comX.toFixed(1)} px (Locked)`, comX - 95, 24);
+
+      document.getElementById('var-msg').textContent =
+        `Hull X: ${hullX.toFixed(1)} px (Shift: ${hullShift >= 0 ? '+' : ''}${hullShift.toFixed(1)} px) | System CoM: ${comX.toFixed(1)} px (Zero Net Travel!)`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
