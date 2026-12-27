@@ -545,35 +545,35 @@
   <div class="bg-grid"></div>
   <div class="container">
     <div id="shared-header"
-         data-title="BEYOND THE STARS // FTL PROPULSION LAB"
-         data-subtitle="Spacetime Metric Simulation &amp; Interstellar Drive Architecture"></div>
+         data-title="🚀 BEYOND THE STARS // FTL PROPULSION LAB"
+         data-subtitle="🌌 Spacetime Metric Simulation &amp; Interstellar Drive Architecture"></div>
     <script src="nav.js"></script>
 
     <section class="mission-banner">
       <div>
-        <div class="mission-kicker">Project Objective // Humanity Beyond Sol</div>
-        <h2>Accelerate past $c$ without crushing the crew — or the universe.</h2>
+        <div class="mission-kicker">🌠 Project Objective // Humanity Beyond Sol</div>
+        <h2>Accelerate past $c$ without crushing the crew — or the universe. 🛸</h2>
         <p>
-          Conventional rockets hit the Tsiolkovsky wall long before 0.1<em>c</em>. To reach exoplanets within a human lifetime,
+          Conventional rockets hit the Tsiolkovsky wall long before 0.1<em>c</em>. 🧱 To reach exoplanets within a human lifetime,
           we investigate spacetime metric engineering: contracting space ahead, expanding it behind, and optimizing energy density
-          so humanity can become an interstellar species.
+          so humanity can become an interstellar species. 🌍✨
         </p>
       </div>
       <div class="telemetry-grid">
         <div class="telemetry-box">
-          <div class="telemetry-label">Target System</div>
+          <div class="telemetry-label">🪐 Target System</div>
           <div class="telemetry-val" id="hud-target">Proxima Centauri</div>
         </div>
         <div class="telemetry-box">
-          <div class="telemetry-label">Effective Speed</div>
+          <div class="telemetry-label">⚡ Effective Speed</div>
           <div class="telemetry-val" id="hud-speed">4.50 c</div>
         </div>
         <div class="telemetry-box">
-          <div class="telemetry-label">Crew Travel Time</div>
+          <div class="telemetry-label">⏱️ Crew Travel Time</div>
           <div class="telemetry-val" id="hud-time">0.94 yr</div>
         </div>
         <div class="telemetry-box">
-          <div class="telemetry-label">Selected Drive</div>
+          <div class="telemetry-label">⚙️ Selected Drive</div>
           <div class="telemetry-val" id="hud-drive">Alcubierre-White</div>
         </div>
       </div>
@@ -583,7 +583,7 @@
     <section id="warp-sim" class="lab-grid">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title"><span class="dot"></span> Spacetime Metric &amp; Expansion Tensor ($\theta$)</div>
+          <div class="panel-title"><span class="dot"></span> 🌀 Spacetime Metric &amp; Expansion Tensor ($\theta$)</div>
           <span class="badge" id="metric-mode-badge">Alcubierre Toroidal Metric</span>
         </div>
 
@@ -596,18 +596,18 @@
         </div>
 
         <div class="controls-bar">
-          <button class="primary" id="btn-toggle-sim">Pause Simulation</button>
-          <button class="active" data-mode="alcubierre">Alcubierre Warp</button>
-          <button data-mode="lentz">Lentz Soliton (+E)</button>
-          <button data-mode="krasnikov">Krasnikov Tube</button>
-          <button data-mode="sublight">0.99c Relativistic</button>
+          <button class="primary" id="btn-toggle-sim">⏸️ Pause Simulation</button>
+          <button class="active" data-mode="alcubierre">🌀 Alcubierre Warp</button>
+          <button data-mode="lentz">⚡ Lentz Soliton (+E)</button>
+          <button data-mode="krasnikov">🚇 Krasnikov Tube</button>
+          <button data-mode="sublight">🚀 0.99c Relativistic</button>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">Metric Parameters &amp; Energy Budget</div>
-          <span class="badge">Real-Time Solver</span>
+          <div class="panel-title">🎛️ Metric Parameters &amp; Energy Budget</div>
+          <span class="badge">🧮 Real-Time Solver</span>
         </div>
 
         <div class="control-group">
@@ -728,11 +728,68 @@
       </div>
     </section>
 
+    <!-- SECTION 2.5: ARCHITECTURAL DIAGRAM -->
+    <section class="panel" style="margin-bottom:24px;">
+      <div class="panel-header">
+        <div class="panel-title">📐 Warp Drive Architectural Diagram // Alcubierre-White Toroidal Vessel</div>
+        <span class="badge">🛸 Metric Engineering Blueprint</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 980 280" width="100%" style="min-width:680px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <defs>
+            <linearGradient id="frontGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35"/>
+            </linearGradient>
+            <linearGradient id="rearGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#fb7185" stop-opacity="0.05"/>
+            </linearGradient>
+          </defs>
+          <!-- Rear Expansion Zone -->
+          <ellipse cx="190" cy="140" rx="135" ry="105" fill="url(#rearGrad)" stroke="#fb7185" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <text x="140" y="62" fill="#fb7185" font-family="monospace" font-size="12" font-weight="bold">🔴 REAR EXPANSION (+θ)</text>
+          <text x="120" y="232" fill="#94a3b8" font-family="monospace" font-size="11">Spacetime expands behind bubble</text>
+
+          <!-- Front Contraction Zone -->
+          <ellipse cx="790" cy="140" rx="135" ry="105" fill="url(#frontGrad)" stroke="#38bdf8" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <text x="720" y="62" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">🔵 BOW CONTRACTION (-θ)</text>
+          <text x="705" y="232" fill="#94a3b8" font-family="monospace" font-size="11">Spacetime contracts ahead of ship</text>
+
+          <!-- Warp Bubble Wall -->
+          <rect x="315" y="38" width="350" height="204" rx="102" fill="rgba(129,140,248,0.08)" stroke="#818cf8" stroke-width="2.5"/>
+          <text x="415" y="28" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">💍 TOROIDAL WARP RING (σ⁻¹)</text>
+
+          <!-- Flat Minkowski Interior -->
+          <rect x="370" y="78" width="240" height="124" rx="22" fill="#0b1120" stroke="#34d399" stroke-width="2"/>
+          <text x="405" y="102" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">🛡️ FLAT MINKOWSKI (a = 0g)</text>
+
+          <!-- Subsystems inside ship -->
+          <rect x="388" y="116" width="84" height="58" rx="8" fill="#11192c" stroke="#fbbf24"/>
+          <text x="398" y="142" fill="#fbbf24" font-family="monospace" font-size="11">⚛️ REACTOR</text>
+          <text x="398" y="158" fill="#94a3b8" font-family="monospace" font-size="10">Fusion/Casimir</text>
+
+          <rect x="488" y="116" width="104" height="58" rx="8" fill="#11192c" stroke="#38bdf8"/>
+          <text x="498" y="142" fill="#38bdf8" font-family="monospace" font-size="11">👨‍🚀 CREW HAB</text>
+          <text x="498" y="158" fill="#94a3b8" font-family="monospace" font-size="10">Zero G / τ = t</text>
+
+          <!-- Bow Deflector -->
+          <path d="M 650 92 Q 685 140 650 188" fill="none" stroke="#fbbf24" stroke-width="3"/>
+          <text x="660" y="144" fill="#fbbf24" font-family="monospace" font-size="11">🛡️ ISM SHIELD</text>
+
+          <!-- Arrows -->
+          <line x1="250" y1="140" x2="310" y2="140" stroke="#fb7185" stroke-width="2.5"/>
+          <line x1="670" y1="140" x2="740" y2="140" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="875" y="144" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="bold">v_s &gt; c ➔</text>
+        </svg>
+      </div>
+    </section>
+
     <!-- SECTION 3: CORE PHYSICS BOTTLENECKS -->
     <section id="physics-notes">
       <div class="cards-grid">
         <article class="research-card">
-          <div class="tag">01 // Energy Conditions</div>
+          <div class="tag">01 // 🔋 Energy Conditions</div>
           <h3>Negative Energy &amp; Casimir Scaling</h3>
           <p>
             Classical Alcubierre metrics violate the Weak Energy Condition (WEC), requiring negative energy density.
@@ -742,7 +799,7 @@
         </article>
 
         <article class="research-card">
-          <div class="tag">02 // Positive-Energy Solitons</div>
+          <div class="tag">02 // ⚡ Positive-Energy Solitons</div>
           <h3>Lentz Hyperfast Soliton</h3>
           <p>
             Erik Lentz (2021) demonstrated hyperbolic shift-vector configurations using strictly positive energy density
@@ -752,7 +809,7 @@
         </article>
 
         <article class="research-card">
-          <div class="tag">03 // Horizon &amp; Radiation</div>
+          <div class="tag">03 // ☢️ Horizon &amp; Radiation</div>
           <h3>Bow Particle Accumulation</h3>
           <p>
             Interstellar hydrogen and photons swept up by a superluminal bubble accumulate along the forward wall and
@@ -762,7 +819,7 @@
         </article>
 
         <article class="research-card">
-          <div class="tag">04 // Causality</div>
+          <div class="tag">04 // ⏳ Causality</div>
           <h3>Horizons &amp; Control</h3>
           <p>
             At v_s &gt; c, the ship sits behind a causal horizon and cannot steer the front wall from inside.
@@ -774,8 +831,8 @@
     </section>
 
     <footer>
-      <div>FTL // Beyond the Stars — Interactive Propulsion &amp; Spacetime Simulation Lab</div>
-      <div>Built for human interstellar exploration research</div>
+      <div>🚀 FTL // Beyond the Stars — Interactive Propulsion &amp; Spacetime Simulation Lab</div>
+      <div>🌌 Built for human interstellar exploration research ✨</div>
     </footer>
   </div>
 
