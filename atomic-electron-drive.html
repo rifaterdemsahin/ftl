@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚛️ Atomic Electron-Orbit Ship &amp; AI Stiction Theory // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--violet);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--violet);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.yes { border-top: 3px solid var(--emerald); }
+    .card.no { border-top: 3px solid var(--rose); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="⚛️ ATOMIC ELECTRON-ORBIT SHIP"
+         data-subtitle="🤖 AI-Managed Balls Orbiting the Main Sphere Like Electrons Around a Nucleus"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">⚛️ Atomic Model // AI-Managed Multi-Plane Electron Orbits</div>
+      <h2>If balls orbit around the main sphere ship like electrons around an atom at AI-managed variable speeds, does stiction move the ship? 🤔</h2>
+      <p>
+        Imagine the <strong>main sphere is the spaceship (the nucleus)</strong>, and magnetic balls orbit around it in
+        tilted 3D planes like electrons—with an <strong>AI changing each ball's speed</strong>. Does that create
+        stiction/drag that moves the main sphere across space? Let's test both <strong>Bound Orbits</strong> and
+        <strong>Ionized Escape</strong>! 🧪
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // Atomic-Orbit Ship &amp; Stiction Coupling</h3>
+        <span class="badge">⚛️ Bound Atom vs. Ionized Thrust</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 220" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Left: Bound Atomic Ship -->
+          <rect x="20" y="18" width="445" height="184" rx="14" fill="#0b1120" stroke="#c084fc" stroke-width="2"/>
+          <text x="38" y="42" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">⚛️ BOUND ATOMIC SHIP (Closed System)</text>
+
+          <!-- Tilted Orbits -->
+          <ellipse cx="155" cy="118" rx="74" ry="26" transform="rotate(-35 155 118)" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+          <ellipse cx="155" cy="118" rx="74" ry="26" transform="rotate(35 155 118)" fill="none" stroke="#fb7185" stroke-width="1.5"/>
+          <!-- Nucleus Ship -->
+          <circle cx="155" cy="118" r="24" fill="#11192c" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="142" y="122" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">🛸</text>
+          <!-- Electrons -->
+          <circle cx="96" cy="82" r="7" fill="#38bdf8"/>
+          <circle cx="212" cy="154" r="7" fill="#fb7185"/>
+
+          <text x="250" y="88" fill="#e2e8f0" font-family="monospace" font-size="11">🤖 AI varies v₁(t), v₂(t)</text>
+          <text x="250" y="110" fill="#fbbf24" font-family="monospace" font-size="10">• Magnetic stiction pulls</text>
+          <text x="250" y="128" fill="#fbbf24" font-family="monospace" font-size="10">  ship to wobble &amp; spin 🔄</text>
+          <text x="250" y="152" fill="#fb7185" font-family="monospace" font-size="10">• Bound orbits ⇒ CoM = 0!</text>
+
+          <!-- Right: Ionized / Ejected -->
+          <rect x="495" y="18" width="445" height="184" rx="14" fill="#0b1120" stroke="#34d399" stroke-width="2"/>
+          <text x="513" y="42" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">🚀 IONIZED / ESCAPED BALL (Open System)</text>
+
+          <circle cx="630" cy="118" r="24" fill="#11192c" stroke="#34d399" stroke-width="2.5"/>
+          <text x="617" y="122" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">🛸</text>
+          <!-- Thrust arrow -->
+          <line x1="658" y1="118" x2="725" y2="118" stroke="#34d399" stroke-width="3"/>
+          <polygon points="725,113 737,118 725,123" fill="#34d399"/>
+          <!-- Escaped ball -->
+          <line x1="600" y1="118" x2="535" y2="118" stroke="#fb7185" stroke-dasharray="4 3" stroke-width="2"/>
+          <circle cx="525" cy="118" r="8" fill="#fb7185"/>
+
+          <text x="748" y="92" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">✅ REAL TRAVEL!</text>
+          <text x="748" y="114" fill="#94a3b8" font-family="monospace" font-size="10">Ball escapes orbit</text>
+          <text x="748" y="134" fill="#94a3b8" font-family="monospace" font-size="10">Ship gains +Δv 🚀</text>
+          <text x="748" y="154" fill="#38bdf8" font-family="monospace" font-size="10">(= Ion Thruster!)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE ATOMIC ELECTRON SHIP SIMULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Interactive Atomic-Orbit Ship Simulator</h3>
+        <span class="badge" id="atom-badge">⏸️ ORBITS PAUSED</span>
+      </div>
+      <canvas id="atomCanvas" width="880" height="310"></canvas>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+        <button id="btn-atom-toggle">▶️ Start AI Electron Orbits</button>
+        <button id="btn-atom-ai" style="background:linear-gradient(135deg,#7c3aed,#0284c7);">🤖 AI Mode: Variable Speeds</button>
+        <button id="btn-atom-eject" style="background:linear-gradient(135deg,#d97706,#dc2626);">⚡ Ionize / Eject Ball (Escape!)</button>
+        <button id="btn-atom-reset" style="background:#1e293b;">🔄 Reset Ship</button>
+      </div>
+      <div id="atom-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Main Sphere X: 440.0 px | Velocity: 0.0 px/s | System CoM: 440.0 px (Bound Atom)
+      </div>
+    </section>
+
+    <!-- ARGUMENT -->
+    <div class="grid-2">
+      <article class="card no">
+        <h3>🧲 Argument 1: Does AI-Managed Stiction Move the Main Sphere While Bound?</h3>
+        <p>
+          <strong>Wobble &amp; Spin: YES. Linear Travel: NO.</strong><br/>
+          When AI speeds up Ball 1 on one orbital plane and slows Ball 2 on a tilted plane, magnetic stiction/coupling
+          pulls the main sphere in the opposite direction—causing the central ship to <strong>wobble and rotate in
+          3D</strong>. But as long as the balls stay <em>bound</em> to the ship's magnetic field (like electrons bound
+          to an atom), the combined Center of Mass stays locked!
+        </p>
+        <div class="eq">Bound Atom: Σ(F_mag + F_stiction) over closed orbits = 0 ⇒ v_net = 0</div>
+      </article>
+
+      <article class="card yes">
+        <h3>⚡ Argument 2: How an "Atom" Actually Accelerates (Ionization!)</h3>
+        <p>
+          <strong>Break the Orbit = Real Rocket Thrust!</strong><br/>
+          Notice what happens when you click <strong>"Ionize / Eject Ball"</strong> above: if the AI uses nuclear
+          electricity to accelerate an "electron" ball past escape velocity so it <em>leaves</em> the main sphere, the
+          main sphere gets a permanent linear $\Delta v$ in the opposite direction! That is literally how an
+          <strong>Ion Thruster</strong> turns nuclear electricity into real interstellar motion.
+        </p>
+        <div class="eq">Open Ionization: M_ship · Δv_ship = -m_ejected · v_ejected 🚀</div>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('atomCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let running = false;
+    let aiVariable = true;
+    let shipBaseX = 440;
+    let shipBaseV = 0;
+    let shipSpin = 0;
+
+    // 3 electron-like balls in tilted orbital planes
+    const balls = [
+      { angle: 0.0, tilt: -0.55, baseSpeed: 3.1, color: '#38bdf8', ejected: false, ex: 0, ey: 0, evx: 0 },
+      { angle: 2.1, tilt:  0.55, baseSpeed: 2.2, color: '#fb7185', ejected: false, ex: 0, ey: 0, evx: 0 },
+      { angle: 4.2, tilt:  0.05, baseSpeed: 4.0, color: '#34d399', ejected: false, ex: 0, ey: 0, evx: 0 }
+    ];
+
+    const btnToggle = document.getElementById('btn-atom-toggle');
+    const btnAi = document.getElementById('btn-atom-ai');
+    const badge = document.getElementById('atom-badge');
+
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? '⏹️ Stop AI Orbits' : '▶️ Start AI Electron Orbits';
+      btnToggle.style.background = running
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+      badge.textContent = running ? '🟢 AI ORBITS ACTIVE' : '⏸️ ORBITS PAUSED';
+    });
+
+    btnAi.addEventListener('click', () => {
+      aiVariable = !aiVariable;
+      btnAi.textContent = aiVariable ? '🤖 AI Mode: Variable Speeds' : '🤖 AI Mode: Uniform Speeds';
+    });
+
+    document.getElementById('btn-atom-eject').addEventListener('click', () => {
+      const bound = balls.find(b => !b.ejected);
+      if (!bound) return;
+      bound.ejected = true;
+      bound.ex = shipBaseX - 30;
+      bound.ey = 155;
+      bound.evx = -220;
+      shipBaseV += 28; // Real recoil acceleration!
+    });
+
+    document.getElementById('btn-atom-reset').addEventListener('click', () => {
+      shipBaseX = 440;
+      shipBaseV = 0;
+      shipSpin = 0;
+      balls.forEach((b, i) => {
+        b.ejected = false;
+        b.angle = i * 2.1;
+      });
+    });
+
+    const Rx = 105, Ry = 36;
+    let last = performance.now();
+
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      shipBaseX += shipBaseV * dt;
+      if (shipBaseX > canvas.width - 120) shipBaseX = 120;
+
+      let sumRx = 0, sumRy = 0;
+
+      balls.forEach((b, idx) => {
+        if (b.ejected) {
+          b.ex += b.evx * dt;
+          return;
+        }
+        if (running) {
+          const mod = aiVariable ? (1.0 + 0.65 * Math.sin(b.angle * 2 + idx)) : 1.0;
+          const w = b.baseSpeed * mod;
+          b.angle += w * dt;
+          shipSpin -= w * 0.06 * dt;
+        }
+        // 2D projection of tilted 3D orbit
+        const lx = Math.cos(b.angle) * Rx;
+        const ly = Math.sin(b.angle) * Ry;
+        b.px = lx * Math.cos(b.tilt) - ly * Math.sin(b.tilt);
+        b.py = lx * Math.sin(b.tilt) + ly * Math.cos(b.tilt);
+        sumRx += b.px;
+        sumRy += b.py;
+      });
+
+      // Bound balls cause wobble around shipBaseX
+      const sphereX = shipBaseX - 0.10 * sumRx;
+      const sphereY = 155 - 0.10 * sumRy;
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw tilted orbital rings around main sphere
+      balls.forEach(b => {
+        if (b.ejected) return;
+        ctx.save();
+        ctx.translate(sphereX, sphereY);
+        ctx.rotate(b.tilt);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, Rx, Ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Draw Main Sphere (The Ship / Nucleus)
+      ctx.save();
+      ctx.translate(sphereX, sphereY);
+      ctx.rotate(shipSpin);
+      ctx.fillStyle = '#11192c';
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(-26, 0); ctx.lineTo(26, 0);
+      ctx.moveTo(0, -26); ctx.lineTo(0, 26);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Balls
+      balls.forEach(b => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        if (b.ejected) {
+          ctx.arc(b.ex, b.ey, 8, 0, Math.PI * 2);
+        } else {
+          ctx.arc(sphereX + b.px, sphereY + b.py, 8, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      });
+
+      document.getElementById('atom-msg').textContent =
+        `Main Sphere X: ${sphereX.toFixed(1)} px | Ship Velocity: ${shipBaseV.toFixed(1)} px/s | ${shipBaseV > 0 ? '🚀 Accelerating (Open Ionization!)' : '⚛️ Bound Atom (Wobble/Spin Only)'}`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
