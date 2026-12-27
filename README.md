@@ -11,7 +11,7 @@
 - 🎬 **Science Fiction FTL Solutions:** [sci-fi.html](https://ftl-beyond-stars.fly.dev/sci-fi.html) — How Star Trek, Star Wars, Dune, Battlestar Galactica, Interstellar, and The Expanse solve interstellar travel and how each maps to real physics.
 - 🛹 **Skateboard & Stiction Physics:** [skateboard.html](https://ftl-beyond-stars.fly.dev/skateboard.html) — Interactive simulation of static friction (stiction), grip vs. slip, and why external ground reaction is required for motion.
 - 🧲 **AI Nuclear Magnetic Stiction Spaceship Theory:** [internal-stiction-theory.html](https://ftl-beyond-stars.fly.dev/internal-stiction-theory.html) — Interactive Nuclear-Electric Magnetic Engine player, compounding acceleration lab, and closed-hull momentum analysis.
-- 📄 **Technical Whitepaper:** [whitepaper.html](https://ftl-beyond-stars.fly.dev/whitepaper.html) — Formal engineering & conservation-law paper on converting nuclear electricity to compounding motion in vacuum.
+- 📄 **Technical Whitepaper (v1.0.0):** [whitepaper.html](https://ftl-beyond-stars.fly.dev/whitepaper.html) ([Download ODF .odt v1.0.0](https://ftl-beyond-stars.fly.dev/whitepaper-v1.0.0.odt)) — Formal engineering & conservation-law paper on converting nuclear electricity to compounding motion in vacuum.
 
 ## 💻 Local Development
 
