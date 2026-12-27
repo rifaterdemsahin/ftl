@@ -12,6 +12,7 @@
 - 🛹 **Skateboard & Stiction Physics:** [skateboard.html](https://ftl-beyond-stars.fly.dev/skateboard.html) — Interactive simulation of static friction (stiction), grip vs. slip, and why external ground reaction is required for motion.
 - 🧲 **AI Nuclear Magnetic Stiction Spaceship Theory:** [internal-stiction-theory.html](https://ftl-beyond-stars.fly.dev/internal-stiction-theory.html) — Interactive Nuclear-Electric Magnetic Engine player, compounding acceleration lab, and closed-hull momentum analysis.
 - 🔮 **Spherical Rotation & Circular Motion Theory:** [spherical-rotation.html](https://ftl-beyond-stars.fly.dev/spherical-rotation.html) — Investigates rotating magnetic balls inside a sphere (uniform & asymmetric speeds), ship counter-rotation, and why circular motion does not yield linear thrust.
+- 🔴🔵 **2-Ball Orientations & Multi-Axis Theory:** [two-ball-orientations.html](https://ftl-beyond-stars.fly.dev/two-ball-orientations.html) — Compares 180° opposite, counter-rotating, 90° orthogonal, and in-phase 2-ball configurations for wobble cancellation, 3D steering, and linear CoM conservation.
 - 📄 **Technical Whitepaper (v1.0.0):** [whitepaper.html](https://ftl-beyond-stars.fly.dev/whitepaper.html) ([Download ODF .odt v1.0.0](https://ftl-beyond-stars.fly.dev/whitepaper-v1.0.0.odt)) — Formal engineering & conservation-law paper on converting nuclear electricity to compounding motion in vacuum.
 
 ## 💻 Local Development

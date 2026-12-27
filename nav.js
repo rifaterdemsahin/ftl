@@ -1,5 +1,5 @@
 (function renderSharedChrome() {
-  const LAST_DEPLOYED = '2026-12-27 12:38 UTC';
+  const LAST_DEPLOYED = '2026-12-27 12:41 UTC';
 
   const mount = document.getElementById('shared-header');
   if (mount) {
@@ -12,6 +12,7 @@
       { href: 'skateboard.html', label: '🛹 Skateboard' },
       { href: 'internal-stiction-theory.html', label: '🧲 Engine Theory' },
       { href: 'spherical-rotation.html', label: '🔮 Sphere Rotation' },
+      { href: 'two-ball-orientations.html', label: '🔴🔵 2-Ball Orientations' },
       { href: 'whitepaper.html', label: '📄 Whitepaper' }
     ];
 

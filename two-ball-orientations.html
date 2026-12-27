@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔴🔵 2-Ball Orientations &amp; Multi-Axis Theory // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(251, 113, 133, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(251, 113, 133, 0.25), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cyan);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button, select {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    button {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      padding: 9px 16px;
+      font-weight: 700;
+    }
+    select {
+      background: var(--bg-card);
+      color: var(--text);
+      padding: 9px 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.yes { border-top: 3px solid var(--emerald); }
+    .card.no { border-top: 3px solid var(--rose); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="🔴🔵 2-BALL ORIENTATIONS &amp; MULTI-AXIS THEORY"
+         data-subtitle="🧭 Comparing Opposite, Counter-Rotating &amp; Orthogonal Magnetic Ball Configurations"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">🧭 Multi-Body Dynamics // 2 Balls in Different Orientations</div>
+      <h2>What happens when we add a 2nd magnetic ball and change their orientations? 🔴🔵</h2>
+      <p>
+        With 1 orbiting ball, the ship wobbles in a small circle. If we add a <strong>2nd ball</strong>—opposite at
+        180°, counter-rotating, or tilted at 90°—we gain clean wobble cancellation and 3-axis steering. But does any
+        2-ball orientation create net linear travel? Let's test all 4 cases! 🧪
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // 4 Two-Ball Orientations Inside a Sphere</h3>
+        <span class="badge">⚖️ Vector Sum Audit</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 215" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- A: 180 Opposite -->
+          <rect x="16" y="18" width="220" height="178" rx="10" fill="#11192c" stroke="#34d399" stroke-width="1.6"/>
+          <text x="28" y="42" fill="#34d399" font-family="monospace" font-size="11" font-weight="bold">A. 180° OPPOSITE</text>
+          <circle cx="126" cy="98" r="38" fill="none" stroke="#38bdf8" stroke-dasharray="3 3"/>
+          <circle cx="88" cy="98" r="8" fill="#fb7185"/>
+          <circle cx="164" cy="98" r="8" fill="#38bdf8"/>
+          <text x="28" y="158" fill="#e2e8f0" font-family="monospace" font-size="10">Wobble: 0 (Balanced)</text>
+          <text x="28" y="176" fill="#34d399" font-family="monospace" font-size="10">Spin: 2× L | Linear: 0</text>
+
+          <!-- B: Counter-Rotating -->
+          <rect x="252" y="18" width="220" height="178" rx="10" fill="#11192c" stroke="#fbbf24" stroke-width="1.6"/>
+          <text x="264" y="42" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">B. COUNTER-ROTATING</text>
+          <circle cx="362" cy="98" r="38" fill="none" stroke="#fbbf24" stroke-dasharray="3 3"/>
+          <circle cx="362" cy="60" r="8" fill="#fb7185"/>
+          <circle cx="362" cy="136" r="8" fill="#38bdf8"/>
+          <text x="264" y="158" fill="#e2e8f0" font-family="monospace" font-size="10">Spin: 0 (+ω &amp; -ω)</text>
+          <text x="264" y="176" fill="#fbbf24" font-family="monospace" font-size="10">Zero Spin / Linear: 0</text>
+
+          <!-- C: 90 Orthogonal -->
+          <rect x="488" y="18" width="220" height="178" rx="10" fill="#11192c" stroke="#c084fc" stroke-width="1.6"/>
+          <text x="500" y="42" fill="#c084fc" font-family="monospace" font-size="11" font-weight="bold">C. 90° ORTHOGONAL</text>
+          <ellipse cx="598" cy="98" rx="40" ry="18" fill="none" stroke="#fb7185"/>
+          <ellipse cx="598" cy="98" rx="18" ry="40" fill="none" stroke="#38bdf8"/>
+          <circle cx="638" cy="98" r="7" fill="#fb7185"/>
+          <circle cx="598" cy="58" r="7" fill="#38bdf8"/>
+          <text x="500" y="158" fill="#e2e8f0" font-family="monospace" font-size="10">3D Diagonal Torque ✅</text>
+          <text x="500" y="176" fill="#c084fc" font-family="monospace" font-size="10">Full 3-Axis Steer!</text>
+
+          <!-- D: In-Phase -->
+          <rect x="724" y="18" width="220" height="178" rx="10" fill="#11192c" stroke="#fb7185" stroke-width="1.6"/>
+          <text x="736" y="42" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold">D. IN-PHASE (0°)</text>
+          <circle cx="834" cy="98" r="38" fill="none" stroke="#fb7185" stroke-dasharray="3 3"/>
+          <circle cx="870" cy="90" r="8" fill="#fb7185"/>
+          <circle cx="870" cy="108" r="8" fill="#38bdf8"/>
+          <text x="736" y="158" fill="#e2e8f0" font-family="monospace" font-size="10">Wobble: 2× Counter-Orbit</text>
+          <text x="736" y="176" fill="#fb7185" font-family="monospace" font-size="10">CoM Fixed: Linear = 0</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 2-BALL SIMULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Interactive 2-Ball Orientation Simulator</h3>
+        <span class="badge" id="two-badge">⏸️ STOPPED</span>
+      </div>
+      <canvas id="twoCanvas" width="880" height="300"></canvas>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+        <button id="btn-two-toggle" style="background:linear-gradient(135deg,#059669,#0284c7);">▶️ Start 2-Ball Engine</button>
+        <select id="sel-orient">
+          <option value="opposite">A. 180° Opposite Phase (Balanced Spin)</option>
+          <option value="counter">B. Counter-Rotating (+ω and -ω)</option>
+          <option value="orthogonal">C. 90° Orthogonal Planes (3D Torque)</option>
+          <option value="inphase">D. In-Phase 0° (Double Wobble)</option>
+        </select>
+      </div>
+      <div id="two-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Wobble: 0.0 px | Hull Spin: 0° | System Center of Mass: (440.0, 150.0) (Zero Linear Move!)
+      </div>
+    </section>
+
+    <!-- ARGUMENT -->
+    <div class="grid-2">
+      <article class="card yes">
+        <h3>✅ What 2 Balls in Different Orientations DO Solve</h3>
+        <p>
+          <strong>1. Eliminating Hull Vibration:</strong> Placing two balls 180° apart cancels the radial wobble
+          completely ($\vec{r}_1 + \vec{r}_2 = 0$), giving a rock-steady platform.<br/>
+          <strong>2. 3-Axis Spacecraft Steering:</strong> Putting two spinning spheres at 90° (orthogonal planes) lets
+          the AI vector torque in <em>any</em> 3D direction—pitch, yaw, and roll—without firing a single thruster!
+        </p>
+        <div class="eq">L_net = L₁ + L₂  (Arbitrary 3D Orientation Control ✅)</div>
+      </article>
+
+      <article class="card no">
+        <h3>❌ Why Different Orientations Still Do NOT Cause Linear Move</h3>
+        <p>
+          Adding a second ball (or tilting their orbits to any angle) only adds internal forces between Ball 1, Ball 2,
+          and the Hull. By Newton's 3rd Law, the sum of all internal forces is always zero:
+          <strong>$\vec{F}_{1\to\text{hull}} + \vec{F}_{2\to\text{hull}} + \vec{F}_{\text{hull}\to 1,2} = 0$</strong>.
+          Therefore, the Center of Mass never translates linearly!
+        </p>
+        <div class="eq">M·v_ship + m₁·v₁ + m₂·v₂ = 0  ⇒  Δx_CoM = 0 m</div>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('twoCanvas');
+    const ctx = canvas.getContext('2d');
+    const btnToggle = document.getElementById('btn-two-toggle');
+    const selOrient = document.getElementById('sel-orient');
+    const badge = document.getElementById('two-badge');
+
+    let running = false;
+    let t = 0;
+    let hullSpin = 0;
+
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? '⏹️ Stop 2-Ball Engine' : '▶️ Start 2-Ball Engine';
+      btnToggle.style.background = running
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+      badge.textContent = running ? '🟢 RUNNING' : '⏸️ STOPPED';
+    });
+
+    const comX = 440;
+    const comY = 150;
+    const R = 70;
+    const mRatio = 0.14;
+
+    let last = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      const mode = selOrient.value;
+      const omega = 2.8;
+      if (running) {
+        t += omega * dt;
+        if (mode === 'opposite' || mode === 'inphase') hullSpin -= omega * 0.25 * dt;
+        else if (mode === 'orthogonal') hullSpin -= omega * 0.15 * dt;
+      }
+
+      let r1x = Math.cos(t) * R, r1y = Math.sin(t) * R;
+      let r2x = 0, r2y = 0;
+
+      if (mode === 'opposite') {
+        r2x = Math.cos(t + Math.PI) * R;
+        r2y = Math.sin(t + Math.PI) * R;
+      } else if (mode === 'counter') {
+        r2x = Math.cos(-t) * R;
+        r2y = Math.sin(-t) * R;
+      } else if (mode === 'orthogonal') {
+        // Ball 2 orbits in an orthogonal tilted ellipse (projected 3D plane)
+        r2x = Math.cos(t) * (R * 0.35);
+        r2y = Math.sin(t) * R;
+      } else if (mode === 'inphase') {
+        r2x = Math.cos(t + 0.25) * R;
+        r2y = Math.sin(t + 0.25) * R;
+      }
+
+      const sphereX = comX - mRatio * (r1x + r2x);
+      const sphereY = comY - mRatio * (r1y + r2y);
+      const wobble = Math.hypot(sphereX - comX, sphereY - comY);
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Fixed CoM crosshair
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(comX, 20); ctx.lineTo(comX, 280);
+      ctx.moveTo(260, comY); ctx.lineTo(620, comY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw hull
+      ctx.save();
+      ctx.translate(sphereX, sphereY);
+      ctx.rotate(hullSpin);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(-R - 20, 0); ctx.lineTo(R + 20, 0);
+      ctx.moveTo(0, -R - 20); ctx.lineTo(0, R + 20);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw Ball 1 (Red) & Ball 2 (Blue)
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(sphereX + r1x, sphereY + r1y, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(sphereX + r2x, sphereY + r2y, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // CoM dot
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(comX, comY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      document.getElementById('two-msg').textContent =
+        `Wobble: ${wobble.toFixed(1)} px | Hull Spin: ${Math.round((hullSpin * 57.3) % 360)}° | Fixed CoM: (${comX}, ${comY}) | Linear Drift: 0.00 px`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
