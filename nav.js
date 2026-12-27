@@ -1,35 +1,54 @@
-(function renderSharedHeader() {
+(function renderSharedChrome() {
+  const LAST_DEPLOYED = '2026-12-27 12:08 UTC';
+
   const mount = document.getElementById('shared-header');
-  if (!mount) return;
+  if (mount) {
+    const path = window.location.pathname.split('/').pop() || 'index.html';
+    const links = [
+      { href: 'index.html', label: '🛸 FTL Lab' },
+      { href: 'physics-laws.html', label: '⚖️ Newton & Thermo' },
+      { href: 'propulsion.html', label: '🚀 Propulsion' },
+      { href: 'sci-fi.html', label: '🎬 Sci-Fi FTL' },
+      { href: 'skateboard.html', label: '🛹 Skateboard Stiction' },
+      { href: 'internal-stiction-theory.html', label: '🧲 AI Stiction Theory' }
+    ];
 
-  const path = window.location.pathname.split('/').pop() || 'index.html';
-  const links = [
-    { href: 'index.html', label: '🛸 FTL Lab' },
-    { href: 'physics-laws.html', label: '⚖️ Newton & Thermo' },
-    { href: 'propulsion.html', label: '🚀 Propulsion' },
-    { href: 'sci-fi.html', label: '🎬 Sci-Fi FTL' },
-    { href: 'skateboard.html', label: '🛹 Skateboard Stiction' },
-    { href: 'internal-stiction-theory.html', label: '🧲 AI Stiction Theory' }
-  ];
+    const subtitle = mount.dataset.subtitle || '🌌 Spacetime Metric Simulation & Interstellar Drive Architecture';
+    const title = mount.dataset.title || '🚀 BEYOND THE STARS // FTL PROPULSION LAB';
 
-  const subtitle = mount.dataset.subtitle || '🌌 Spacetime Metric Simulation & Interstellar Drive Architecture';
-  const title = mount.dataset.title || '🚀 BEYOND THE STARS // FTL PROPULSION LAB';
+    const navHtml = links.map(l => {
+      const active = path === l.href || (path === '' && l.href === 'index.html') ? ' active' : '';
+      return `<a href="${l.href}" class="nav-pill${active}">${l.label}</a>`;
+    }).join('');
 
-  const navHtml = links.map(l => {
-    const active = path === l.href || (path === '' && l.href === 'index.html') ? ' active' : '';
-    return `<a href="${l.href}" class="nav-pill${active}">${l.label}</a>`;
-  }).join('');
-
-  mount.innerHTML = `
-    <header>
-      <div class="brand">
-        <a href="index.html" class="brand-badge" style="text-decoration:none;">🛸</a>
-        <div>
-          <h1>${title}</h1>
-          <p>${subtitle}</p>
+    mount.innerHTML = `
+      <header>
+        <div class="brand">
+          <a href="index.html" class="brand-badge" style="text-decoration:none;">🛸</a>
+          <div>
+            <h1>${title}</h1>
+            <p>${subtitle}</p>
+          </div>
         </div>
-      </div>
-      <nav class="nav-pills">${navHtml}</nav>
-    </header>
-  `;
+        <nav class="nav-pills">${navHtml}</nav>
+      </header>
+    `;
+  }
+
+  function injectFooter() {
+    const footerMount = document.getElementById('shared-footer') || document.querySelector('footer');
+    if (!footerMount) return;
+    footerMount.outerHTML = `
+      <footer id="shared-footer" style="margin-top:32px; padding-top:18px; border-top:1px solid #1e293b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:0.8rem; color:#94a3b8;">
+        <div>🚀 FTL // Beyond the Stars — Interstellar Propulsion &amp; Physics Lab</div>
+        <div>🕒 Last Deployed: <strong style="color:#38bdf8; font-family:monospace;">${LAST_DEPLOYED}</strong> | <a href="https://github.com/rifaterdemsahin/ftl" style="color:#34d399; text-decoration:none;">📦 GitHub</a></div>
+      </footer>
+    `;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectFooter);
+  } else {
+    injectFooter();
+  }
 })();

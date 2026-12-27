@@ -280,35 +280,87 @@
     <!-- VERDICT -->
     <div class="verdict-grid">
       <article class="verdict-card no">
-        <h3>❌ Linear Motion in Empty Space: NOT Possible</h3>
+        <h3>❌ Why It Does NOT Compound (Inside a Closed Hull)</h3>
         <p>
-          <strong>1. Newton's 3rd Law &amp; Momentum Conservation:</strong> When the AI fires a magnetic ball toward the
-          front wall (+p), the magnetic coils push the spaceship backward (−p). When the ball stops via stiction on the
-          front wall, it transfers +p to the hull, bringing the ship back to a halt. The <strong>Center of Mass</strong>
-          never accelerates!
+          <strong>1. The Zero-Impulse Cycle Trap:</strong> You might think: <em>"What if AI accelerates the ball slowly
+          with stiction, then snaps it back fast (or vice versa) to get a tiny net push every cycle?"</em> Unfortunately,
+          over any closed cycle where the ball starts and ends at rest inside the ship, the total impulse integral is
+          <strong>identically zero</strong>:
         </p>
         <p>
-          <strong>2. Thermodynamic Constraint:</strong> Nuclear energy used to accelerate and brake the balls via
-          stiction turns into <strong>waste heat</strong>. Without air in space, the ship must radiate that heat away.
+          <strong>2. Oscillation vs. Compounding:</strong> Firing the ball shifts the hull backward slightly while the
+          ball flies forward, and stopping it via stiction stops the hull. Returning the ball shifts the hull forward
+          and stops it again. Repeating this 1,000,000 times only <strong>vibrates the ship in place</strong>—it never
+          compounds into net velocity!
         </p>
-        <div class="eq">p_total = M_ship·v_ship + m_ball·v_ball = 0  ⇒  Δx_CoM = 0</div>
+        <p>
+          <strong>3. Thermodynamic Heat Wall:</strong> Nuclear energy used for internal stiction braking turns 100% into
+          <strong>waste heat</strong> inside the hull, requiring huge radiators in vacuum for zero net thrust.
+        </p>
+        <div class="eq">∫₀ᵀ F_internal(t) dt = Δp_ball(T) - Δp_ball(0) = 0  ⇒  a_net = 0</div>
       </article>
 
       <article class="verdict-card yes">
-        <h3>✅ Rotation &amp; External-Field Motion: POSSIBLE!</h3>
+        <h3>✅ Why Compounding Tiny Acceleration WOULD Work (If Open!)</h3>
         <p>
-          <strong>1. Internal Rotation Works (Reaction Wheels):</strong> If the AI spins and brakes internal magnetic
-          flywheels/balls in a circle, the ship rotates in the opposite direction! Real spacecraft (Hubble, JWST) use
-          this exact principle to aim without fuel.
+          <strong>Your core intuition about compounding acceleration IS 100% right!</strong> In the frictionless vacuum
+          of space, even a tiny continuous acceleration (e.g., <strong>0.01 m/s²</strong>, 1/1000th of Earth gravity)
+          never stops adding up: <code>v = a · t</code> and <code>d = ½ a t²</code>.
         </p>
         <p>
-          <strong>2. How to Make Linear Motion Work:</strong> You must open the box—either eject mass/photons outside
-          the hull, or place the magnets <strong>outside in space</strong> (e.g., an Electrodynamic Tether pushing
-          against Earth's magnetic field, or a stationary orbital Maglev track).
+          <strong>How to Unlock It:</strong> To turn nuclear energy into compounding acceleration, the force must push
+          against something <strong>external</strong> or eject momentum outside the hull:
         </p>
-        <div class="eq">L_total = I_ship·ω_ship + I_rotor·ω_rotor = 0  (Attitude Control ✅)</div>
+        <p>
+          • <strong>⚛️ Nuclear-Electric Ion Drive:</strong> Uses nuclear power to eject Xenon ions—achieves tiny
+          0.001–0.01 m/s² that compounds to hundreds of km/s!<br/>
+          • <strong>🔦 Photon / Laser Drive:</strong> Uses nuclear electricity to shine a directional laser out the
+          back (<code>F = P / c</code>)—no propellant mass, tiny compounding thrust!<br/>
+          • <strong>🔄 Internal Reaction Wheels:</strong> Works for <strong>rotation</strong> (angular momentum), not linear thrust.
+        </p>
+        <div class="eq">v(t) = a_ext · t   |   At 0.01 m/s² for 1 yr ⇒ v = 315.4 km/s! 🚀</div>
       </article>
     </div>
+
+    <!-- COMPOUNDING ACCELERATION CALCULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📈 Compounding Acceleration Lab: Open Thrust vs. Closed Stiction Cycle</h3>
+        <span class="badge">⏱️ v = a·t &amp; d = ½·a·t²</span>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:center;">
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+            <label for="sl-accel">Tiny Continuous Acceleration (a)</label>
+            <span id="val-accel" style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">0.010 m/s²</span>
+          </div>
+          <input type="range" id="sl-accel" min="0.001" max="0.1" step="0.001" value="0.01" style="width:100%; accent-color:var(--cyan); margin-bottom:12px;" />
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+            <label for="sl-days">Burn Duration (Days in Vacuum)</label>
+            <span id="val-days" style="font-family:var(--font-mono); color:var(--cyan); font-weight:700;">365 days</span>
+          </div>
+          <input type="range" id="sl-days" min="10" max="1000" step="5" value="365" style="width:100%; accent-color:var(--cyan);" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">✅ OPEN SYSTEM SPEED</div>
+            <div id="comp-v" style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--emerald); margin-top:4px;">315.4 km/s</div>
+          </div>
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">✅ DISTANCE TRAVELED</div>
+            <div id="comp-d" style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--cyan); margin-top:4px;">4.97B km</div>
+          </div>
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">❌ CLOSED STICTION SPEED</div>
+            <div style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--rose); margin-top:4px;">0.000 km/s</div>
+          </div>
+          <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px;">
+            <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--muted);">❌ CLOSED NET DISTANCE</div>
+            <div style="font-family:var(--font-mono); font-size:1.1rem; font-weight:700; color:var(--rose); margin-top:4px;">0.000 km</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <footer>
       <div>🧲 FTL // Beyond the Stars — Internal Magnetic Stiction Theory</div>
@@ -400,6 +452,24 @@
     }
 
     requestAnimationFrame(loop);
+
+    const slAccel = document.getElementById('sl-accel');
+    const slDays = document.getElementById('sl-days');
+    function updateCompounding() {
+      const a = parseFloat(slAccel.value);
+      const days = parseInt(slDays.value, 10);
+      const t = days * 86400;
+      const vKmS = (a * t) / 1000;
+      const dKm = (0.5 * a * t * t) / 1000;
+
+      document.getElementById('val-accel').textContent = `${a.toFixed(3)} m/s²`;
+      document.getElementById('val-days').textContent = `${days} days`;
+      document.getElementById('comp-v').textContent = `${vKmS.toFixed(1)} km/s`;
+      document.getElementById('comp-d').textContent = dKm >= 1e9 ? `${(dKm / 1e9).toFixed(2)}B km` : `${(dKm / 1e6).toFixed(1)}M km`;
+    }
+    slAccel.addEventListener('input', updateCompounding);
+    slDays.addEventListener('input', updateCompounding);
+    updateCompounding();
   </script>
 </body>
 </html>
