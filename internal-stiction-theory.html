@@ -261,19 +261,29 @@
       </div>
     </section>
 
-    <!-- INTERACTIVE CLOSED-BOX SIMULATOR -->
+    <!-- INTERACTIVE NUCLEAR-ELECTRIC MAGNETIC ENGINE PLAYER -->
     <section class="panel">
       <div class="panel-header">
-        <h3>🎮 Live Closed-Hull Momentum Simulator</h3>
-        <span class="badge">⚖️ Watch the Center of Mass (Gold Crosshair)</span>
+        <h3>⚙️ Nuclear-Electric Magnetic Engine Player</h3>
+        <span class="badge" id="engine-state-badge">⏸️ ENGINE STOPPED</span>
       </div>
       <canvas id="boxCanvas" width="880" height="250"></canvas>
-      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px;">
-        <button id="btn-fire-ball">🧲 Fire Magnetic Ball Forward!</button>
-        <button id="btn-spin-wheel" style="background:linear-gradient(135deg,#059669,#0284c7);">🔄 Spin Internal Rotor (Rotate Ship)</button>
-        <span id="sim-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted);">
-          Center of Mass X: 440.0 px (Stationary!)
-        </span>
+      <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:14px; margin-top:14px; align-items:center;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button id="btn-engine-toggle" style="background:linear-gradient(135deg,#059669,#0284c7);">▶️ Start Magnetic Engine</button>
+          <button id="btn-fire-ball">🧲 Single Pulse</button>
+          <button id="btn-spin-wheel" style="background:linear-gradient(135deg,#7c3aed,#0284c7);">🔄 Spin Rotor</button>
+        </div>
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; margin-bottom:6px;">
+            <label for="sl-elec">⚡ Nuclear Electricity Input (Modulates Magnetic Force)</label>
+            <span id="val-elec" style="font-family:var(--font-mono); color:var(--amber); font-weight:700;">150 MW (F_mag: 300 N)</span>
+          </div>
+          <input type="range" id="sl-elec" min="10" max="500" step="10" value="150" style="width:100%; accent-color:var(--amber);" />
+        </div>
+      </div>
+      <div id="sim-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Cycles: 0 | Hull X: 440.0 px | Center of Mass: 440.0 px (Stationary!) | Waste Heat: 0 MJ
       </div>
     </section>
 
@@ -379,15 +389,49 @@
     let shipAngle = 0;
     let ballOffset = -70; // relative to shipX
     let ballV = 0;
-    let ballActive = false;
+    let phase = 'idle'; // idle | forward | return
+    let engineRunning = false;
+    let cycleCount = 0;
+    let wasteHeatMJ = 0;
 
-    document.getElementById('btn-fire-ball').addEventListener('click', () => {
-      if (ballActive) return;
+    const slElec = document.getElementById('sl-elec');
+    const engineBtn = document.getElementById('btn-engine-toggle');
+    const engineBadge = document.getElementById('engine-state-badge');
+
+    function getElecMW() {
+      return parseInt(slElec.value, 10);
+    }
+
+    function updateElecLabel() {
+      const mw = getElecMW();
+      const forceN = mw * 2;
+      document.getElementById('val-elec').textContent = `${mw} MW (F_mag: ${forceN} N)`;
+    }
+    slElec.addEventListener('input', updateElecLabel);
+    updateElecLabel();
+
+    function triggerPulse() {
+      if (phase !== 'idle') return;
+      const mw = getElecMW();
+      const speed = 90 + mw * 0.65; // electricity modulates magnetic force -> ball speed
       ballOffset = -70;
-      ballV = 180;
+      ballV = speed;
       shipV = -(m_ball / M_ship) * ballV;
-      ballActive = true;
+      phase = 'forward';
+    }
+
+    engineBtn.addEventListener('click', () => {
+      engineRunning = !engineRunning;
+      engineBtn.textContent = engineRunning ? '⏹️ Stop Magnetic Engine' : '▶️ Start Magnetic Engine';
+      engineBtn.style.background = engineRunning
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+      engineBadge.textContent = engineRunning ? '🟢 ENGINE RUNNING' : '⏸️ ENGINE STOPPED';
+      engineBadge.style.color = engineRunning ? '#34d399' : '#38bdf8';
+      if (engineRunning && phase === 'idle') triggerPulse();
     });
+
+    document.getElementById('btn-fire-ball').addEventListener('click', triggerPulse);
 
     document.getElementById('btn-spin-wheel').addEventListener('click', () => {
       shipAngle += 0.35;
@@ -398,15 +442,29 @@
       const dt = Math.min(0.05, (ts - last) / 1000);
       last = ts;
 
-      if (ballActive) {
+      if (phase === 'forward') {
         shipX += shipV * dt;
         ballOffset += (ballV - shipV) * dt;
         if (ballOffset >= 70) {
-          // Ball hits stiction wall and stops relative to ship!
           ballOffset = 70;
+          // Stiction wall stops the ball -> hull stops, energy becomes heat!
+          wasteHeatMJ += Math.round(getElecMW() * 0.25);
+          const retSpeed = -(90 + getElecMW() * 0.65);
+          ballV = retSpeed;
+          shipV = -(m_ball / M_ship) * ballV;
+          phase = 'return';
+        }
+      } else if (phase === 'return') {
+        shipX += shipV * dt;
+        ballOffset += (ballV - shipV) * dt;
+        if (ballOffset <= -70) {
+          ballOffset = -70;
           ballV = 0;
           shipV = 0;
-          ballActive = false;
+          cycleCount += 1;
+          wasteHeatMJ += Math.round(getElecMW() * 0.25);
+          phase = 'idle';
+          if (engineRunning) triggerPulse();
         }
       }
 
@@ -428,11 +486,17 @@
       ctx.save();
       ctx.translate(shipX, 125);
       ctx.rotate(shipAngle);
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = engineRunning ? '#34d399' : '#38bdf8';
       ctx.lineWidth = 3;
       ctx.fillStyle = '#0b1120';
       ctx.fillRect(-100, -50, 200, 100);
       ctx.strokeRect(-100, -50, 200, 100);
+
+      // Magnetic coil glow
+      if (phase !== 'idle') {
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.fillRect(phase === 'forward' ? -96 : 76, -42, 20, 84);
+      }
 
       // Ball inside
       ctx.fillStyle = '#fb7185';
@@ -446,7 +510,7 @@
       ctx.fillText(`System CoM: ${comX.toFixed(1)} px`, comX - 65, 22);
 
       document.getElementById('sim-msg').textContent =
-        `Hull X: ${shipX.toFixed(1)} px | System Center of Mass: ${comX.toFixed(1)} px (Zero Net Displacement!)`;
+        `Cycles: ${cycleCount} | Hull X: ${shipX.toFixed(1)} px | CoM: ${comX.toFixed(1)} px (Zero Net Motion) | Waste Heat: ${wasteHeatMJ} MJ 🔥`;
 
       requestAnimationFrame(loop);
     }
