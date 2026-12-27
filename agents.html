@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🤖 Mission Agents &amp; System Prompts // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(52, 211, 153, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(52, 211, 153, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--emerald);
+    }
+
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 920px) { .agents-grid { grid-template-columns: 1fr; } }
+
+    .agent-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .agent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .agent-head h3 { font-size: 1.1rem; }
+    .agent-card p { font-size: 0.88rem; color: var(--muted); }
+
+    pre.prompt-box {
+      background: #03060d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      margin-top: auto;
+    }
+
+    button.copy-btn {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    button.copy-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="🤖 MISSION AGENTS &amp; SYSTEM PROMPTS"
+         data-subtitle="🔭 Physics, 🤖 AI Control, 👨‍🚀 Pilot &amp; ⚙️ Engineer Agents for Interstellar Propulsion"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">🧠 Multi-Agent Architecture // Beyond the Stars</div>
+      <h2>Specialized AI agents collaborating to design, simulate, and pilot humanity's interstellar starship. 🚀</h2>
+      <p>
+        Each agent has a strict domain boundary and system prompt: the <strong>Physics Agent</strong> enforces
+        relativity and conservation laws, the <strong>AI Agent</strong> optimizes electromagnetic coil timing, the
+        <strong>Pilot Agent</strong> manages 3-axis trajectory &amp; horizons, and the <strong>Engineer Agent</strong>
+        handles nuclear power, radiators, and hull integrity. ✨
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // 4-Agent Starship Command Bus</h3>
+        <span class="badge">🔗 Shared Telemetry &amp; Constraints</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 200" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Physics Agent -->
+          <rect x="20" y="24" width="210" height="122" rx="10" fill="#11192c" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="34" y="48" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">🔭 PHYSICS AGENT</text>
+          <text x="34" y="70" fill="#94a3b8" font-family="monospace" font-size="10">• Newton &amp; Thermo</text>
+          <text x="34" y="88" fill="#94a3b8" font-family="monospace" font-size="10">• Alcubierre/Lentz</text>
+          <text x="34" y="106" fill="#94a3b8" font-family="monospace" font-size="10">• CoM Conservation</text>
+
+          <!-- AI Agent -->
+          <rect x="255" y="24" width="210" height="122" rx="10" fill="#11192c" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="269" y="48" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">🤖 AI AGENT</text>
+          <text x="269" y="70" fill="#94a3b8" font-family="monospace" font-size="10">• Coil Pulse Timing</text>
+          <text x="269" y="88" fill="#94a3b8" font-family="monospace" font-size="10">• Power Modulation</text>
+          <text x="269" y="106" fill="#94a3b8" font-family="monospace" font-size="10">• Autonomous Nav</text>
+
+          <!-- Pilot Agent -->
+          <rect x="490" y="24" width="210" height="122" rx="10" fill="#11192c" stroke="#34d399" stroke-width="1.8"/>
+          <text x="504" y="48" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">👨‍🚀 PILOT AGENT</text>
+          <text x="504" y="70" fill="#94a3b8" font-family="monospace" font-size="10">• Star Trajectories</text>
+          <text x="504" y="88" fill="#94a3b8" font-family="monospace" font-size="10">• 3-Axis Attitude</text>
+          <text x="504" y="106" fill="#94a3b8" font-family="monospace" font-size="10">• Causal Horizons</text>
+
+          <!-- Engineer Agent -->
+          <rect x="725" y="24" width="215" height="122" rx="10" fill="#11192c" stroke="#fbbf24" stroke-width="1.8"/>
+          <text x="739" y="48" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">⚙️ ENGINEER AGENT</text>
+          <text x="739" y="70" fill="#94a3b8" font-family="monospace" font-size="10">• Nuclear Reactor</text>
+          <text x="739" y="88" fill="#94a3b8" font-family="monospace" font-size="10">• T⁴ Heat Radiators</text>
+          <text x="739" y="106" fill="#94a3b8" font-family="monospace" font-size="10">• ISM Bow Shielding</text>
+
+          <!-- Shared Bus -->
+          <rect x="20" y="162" width="920" height="24" rx="6" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
+          <text x="275" y="178" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="bold">🛸 SHARED MISSION TELEMETRY BUS (v_eff, Δv_CoM, T_rad, τ)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4 AGENT CARDS WITH SYSTEM PROMPTS -->
+    <div class="agents-grid">
+      <article class="agent-card" style="border-top:3px solid var(--cyan);">
+        <div class="agent-head">
+          <h3>🔭 Physics Agent</h3>
+          <button class="copy-btn" data-target="prompt-physics">📋 Copy System Prompt</button>
+        </div>
+        <p>Validates General Relativity metrics, Newton's Laws, Thermodynamics, and Center-of-Mass conservation.</p>
+        <pre class="prompt-box" id="prompt-physics">You are the Physics Agent for the FTL // Beyond the Stars project.
+Your mandate is to rigorously evaluate propulsion concepts against:
+1. Newton's Laws of Motion &amp; Conservation of Linear/Angular Momentum (audit closed-hull vs. open-system Δv_CoM).
+2. Laws of Thermodynamics (energy conservation E_k = (γ-1)mc², entropy, and vacuum heat rejection P_rad = εσAT⁴).
+3. General Relativity &amp; Spacetime Metric Engineering (Alcubierre-White toroidal warp, Lentz positive-energy solitons, Krasnikov tubes).
+Always distinguish between hull oscillation/rotation and true Center-of-Mass acceleration. Never claim reactionless linear thrust in a closed box.</pre>
+      </article>
+
+      <article class="agent-card" style="border-top:3px solid var(--violet);">
+        <div class="agent-head">
+          <h3>🤖 AI Control Agent</h3>
+          <button class="copy-btn" data-target="prompt-ai">📋 Copy System Prompt</button>
+        </div>
+        <p>Modulates electrical power to magnetic coils, manages multi-ball orbital timing, and runs autonomous deep-space navigation.</p>
+        <pre class="prompt-box" id="prompt-ai">You are the AI Control Agent aboard an interstellar vessel.
+Because radio communication to Earth lags by years (4.24 yr to Proxima Centauri), you operate autonomously:
+1. Modulate nuclear electrical power (MW–GW) to electromagnetic stator coils, ion grids, or warp field rings.
+2. Coordinate multi-ball / multi-rotor orientations (180° opposite phase for zero wobble, 90° orthogonal for 3-axis torque).
+3. Optimize compounding low-thrust burns (v = a·t) and fault recovery without waiting for human ground control.</pre>
+      </article>
+
+      <article class="agent-card" style="border-top:3px solid var(--emerald);">
+        <div class="agent-head">
+          <h3>👨‍🚀 Pilot Agent</h3>
+          <button class="copy-btn" data-target="prompt-pilot">📋 Copy System Prompt</button>
+        </div>
+        <p>Plans star-to-star trajectories, manages crew proper time (τ), and protects against causal horizons &amp; bow radiation.</p>
+        <pre class="prompt-box" id="prompt-pilot">You are the Pilot Agent for humanity's interstellar missions.
+Your objective is to safely navigate from Sol to target exoplanets (Proxima Centauri b, Tau Ceti e, TRAPPIST-1e):
+1. Compute ship proper time (τ) vs. Earth observer time (t), keeping crew g-loads within human limits (≤ 1–3 g, or 0 g inside a warp bubble).
+2. Manage 3-axis attitude control using internal reaction wheels / spherical rotors.
+3. Account for superluminal causal horizons (v_s &gt; c) and schedule deceleration before ISM bow blueshift damages the forward shield.</pre>
+      </article>
+
+      <article class="agent-card" style="border-top:3px solid var(--amber);">
+        <div class="agent-head">
+          <h3>⚙️ Engineer Agent</h3>
+          <button class="copy-btn" data-target="prompt-engineer">📋 Copy System Prompt</button>
+        </div>
+        <p>Designs nuclear reactors, cryogenic superconductors, thermal radiators, and ISM particle/stiction shielding.</p>
+        <pre class="prompt-box" id="prompt-engineer">You are the Chief Engineer Agent for the FTL // Beyond the Stars spacecraft.
+Your focus is hardware feasibility and energy-to-motion conversion:
+1. Size the nuclear fission/fusion power core and electrical distribution bus.
+2. Design blackbody radiator wings to reject waste heat from internal stiction, plasma losses, or coil resistance in vacuum.
+3. Maintain cryogenic cooling (Third Law limits) for superconducting warp/ion coils and build magnetic bow deflectors against interstellar hydrogen.</pre>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = document.getElementById(btn.dataset.target).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = '✅ Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
