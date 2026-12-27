@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Current Propulsion Technologies // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(52, 211, 153, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(52, 211, 153, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--emerald);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) {
+      .tech-grid { grid-template-columns: 1fr; }
+    }
+
+    .tech-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tech-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .trl-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cyan);
+    }
+    .tech-card h3 { font-size: 1.08rem; }
+    .tech-card p { font-size: 0.88rem; color: var(--muted); }
+
+    .specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: auto;
+    }
+    .spec-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .spec-k { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; }
+    .spec-v { font-family: var(--font-mono); font-size: 0.86rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+
+    /* Comparison Table */
+    .table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    td.mono { font-family: var(--font-mono); color: var(--cyan); }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">FTL</div>
+        <div>
+          <h1>CURRENT PROPULSION TECHNOLOGIES</h1>
+          <p>From Chemical &amp; Ion Thrusters to Nuclear, Beamed Sails &amp; Interstellar Bridges</p>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a href="index.html" class="nav-pill">FTL Simulation Lab</a>
+        <a href="physics-laws.html" class="nav-pill">Newton &amp; Thermodynamics</a>
+        <a href="propulsion.html" class="nav-pill active">Current Propulsion</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-kicker">Propulsion State of the Art // TRL 2 to TRL 9</div>
+      <h2>How humanity currently moves through space — and where each technology caps out.</h2>
+      <p>
+        Before we can build warp metrics or hyperfast solitons, we rely on chemical, electric, nuclear, and photon
+        propulsion. Each trades thrust against specific impulse (I<sub>sp</sub>) and power-to-mass ratio.
+      </p>
+    </section>
+
+    <div class="tech-grid">
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>1. Chemical Rockets (Methalox / Hydrolox)</h3>
+          <span class="trl-badge" style="color:var(--emerald);">TRL 9 // Operational</span>
+        </div>
+        <p>
+          Combines fuel and oxidizer in a combustion chamber to produce immense thrust required to escape Earth's
+          gravity well. Limited by chemical bond energy, capping exhaust velocity around 4.5 km/s.
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Specific Impulse</div><div class="spec-v">320–455 s</div></div>
+          <div class="spec-box"><div class="spec-k">Thrust Level</div><div class="spec-v">MN (Very High)</div></div>
+          <div class="spec-box"><div class="spec-k">Max Interstellar</div><div class="spec-v">~0.0001 c</div></div>
+        </div>
+      </article>
+
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>2. Electric / Hall-Effect &amp; Ion Thrusters</h3>
+          <span class="trl-badge" style="color:var(--emerald);">TRL 9 // Operational</span>
+        </div>
+        <p>
+          Ionizes Xenon or Krypton and accelerates ions electrostatically (e.g., Dawn, Starlink, Psyche). Achieves
+          10× higher fuel efficiency than chemical rockets, but produces gentle thrust (milli-Newtons to Newtons).
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Specific Impulse</div><div class="spec-v">1,500–10,000 s</div></div>
+          <div class="spec-box"><div class="spec-k">Thrust Level</div><div class="spec-v">mN – N (Low)</div></div>
+          <div class="spec-box"><div class="spec-k">Max Interstellar</div><div class="spec-v">~0.001 c</div></div>
+        </div>
+      </article>
+
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>3. Nuclear Thermal &amp; Nuclear Electric (NTP/NEP)</h3>
+          <span class="trl-badge" style="color:var(--cyan);">TRL 4–6 // Prototyping</span>
+        </div>
+        <p>
+          Uses a compact fission reactor to heat hydrogen propellant (NTP) or power high-wattage magnetoplasmadynamic
+          thrusters (NEP). Cuts Mars transit times in half and enables outer-solar-system heavy cargo.
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Specific Impulse</div><div class="spec-v">850–5,000 s</div></div>
+          <div class="spec-box"><div class="spec-k">Thrust Level</div><div class="spec-v">kN (Medium)</div></div>
+          <div class="spec-box"><div class="spec-k">Max Interstellar</div><div class="spec-v">~0.005 c</div></div>
+        </div>
+      </article>
+
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>4. Solar &amp; Laser-Beamed Photon Sails</h3>
+          <span class="trl-badge" style="color:var(--amber);">TRL 3–7 // Active R&amp;D</span>
+        </div>
+        <p>
+          Reflects sunlight or gigawatt ground-based lasers off ultra-thin sails, carrying zero onboard propellant.
+          Gram-scale Starshot probes could reach 0.20c to Proxima Centauri in ~21 years.
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Effective I<sub>sp</sub></div><div class="spec-v">∞ (No Fuel)</div></div>
+          <div class="spec-box"><div class="spec-k">Payload Scale</div><div class="spec-v">Grams – Tons</div></div>
+          <div class="spec-box"><div class="spec-k">Max Interstellar</div><div class="spec-v">0.20 c (Probes)</div></div>
+        </div>
+      </article>
+
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>5. Fusion Propulsion (D-He3 / p-B11)</h3>
+          <span class="trl-badge" style="color:var(--violet);">TRL 2–3 // Experimental</span>
+        </div>
+        <p>
+          Confines fusion plasma magnetically or inertially and exhausts charged reaction products directly via a
+          magnetic nozzle. Offers the best sub-light balance of thrust and specific impulse for crewed starships.
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Specific Impulse</div><div class="spec-v">10⁴ – 10⁶ s</div></div>
+          <div class="spec-box"><div class="spec-k">Proxima Transit</div><div class="spec-v">40–80 years</div></div>
+          <div class="spec-box"><div class="spec-k">Max Interstellar</div><div class="spec-v">0.05 – 0.12 c</div></div>
+        </div>
+      </article>
+
+      <article class="tech-card">
+        <div class="tech-head">
+          <h3>6. Antimatter-Catalyzed &amp; FTL Metric Drives</h3>
+          <span class="trl-badge" style="color:var(--rose);">TRL 1 // Theoretical</span>
+        </div>
+        <p>
+          Matter-antimatter annihilation releases 100% of rest mass (E = mc²), while Alcubierre/Lentz metric drives
+          bypass Newton's 3rd Law altogether by shaping spacetime curvature around a flat-space bubble.
+        </p>
+        <div class="specs">
+          <div class="spec-box"><div class="spec-k">Energy Density</div><div class="spec-v">9 × 10¹⁶ J/kg</div></div>
+          <div class="spec-box"><div class="spec-k">Proxima Transit</div><div class="spec-v">&lt; 1 year (FTL)</div></div>
+          <div class="spec-box"><div class="spec-k">Max Speed</div><div class="spec-v">&gt; 1.0 c (Metric)</div></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="table-wrap">
+      <h3 style="margin-bottom:12px;">Interstellar Comparison: Time to Proxima Centauri (4.24 ly)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Propulsion Architecture</th>
+            <th>Exhaust Velocity / Mechanism</th>
+            <th>Typical Max Speed</th>
+            <th>Transit to Proxima Centauri</th>
+            <th>Primary Bottleneck</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Chemical (Hydrolox / Methalox)</td>
+            <td class="mono">4.4 km/s</td>
+            <td class="mono">0.0001 c</td>
+            <td class="mono">~42,000 years</td>
+            <td>Tsiolkovsky mass ratio</td>
+          </tr>
+          <tr>
+            <td>Ion / Hall-Effect Electric</td>
+            <td class="mono">30–100 km/s</td>
+            <td class="mono">0.001 c</td>
+            <td class="mono">~4,240 years</td>
+            <td>Power-to-mass ratio</td>
+          </tr>
+          <tr>
+            <td>Nuclear Thermal / Electric</td>
+            <td class="mono">9–50 km/s</td>
+            <td class="mono">0.005 c</td>
+            <td class="mono">~850 years</td>
+            <td>Reactor &amp; radiator mass</td>
+          </tr>
+          <tr>
+            <td>Laser-Beamed Sail (Starshot)</td>
+            <td class="mono">Photon Momentum</td>
+            <td class="mono">0.20 c</td>
+            <td class="mono">~21.2 years</td>
+            <td>No deceleration at target</td>
+          </tr>
+          <tr>
+            <td>Fusion (D-He3 Magnetic Nozzle)</td>
+            <td class="mono">~3,000–30,000 km/s</td>
+            <td class="mono">0.10 c</td>
+            <td class="mono">~42.4 years</td>
+            <td>Net-gain plasma confinement</td>
+          </tr>
+          <tr>
+            <td>Alcubierre-White / Lentz FTL</td>
+            <td class="mono">Spacetime Metric</td>
+            <td class="mono">4.50+ c</td>
+            <td class="mono">&lt; 1.0 year</td>
+            <td>Exotic / extreme energy density</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <div>FTL // Beyond the Stars — Current Propulsion Technologies</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">← Back to FTL Simulation Lab</a></div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,2 +1,21 @@
-# ftl
-ftl faster than light travel
+# FTL // Beyond the Stars
+
+Faster-Than-Light (FTL) travel simulation and interstellar propulsion research project. The objective is to investigate physics constraints, current propulsion architectures, and spacetime metric engineering to accelerate beyond $c$ so humanity can reach and discover the stars.
+
+## Live Deployment & Pages
+
+- **Live App (Fly.io):** [https://ftl-beyond-stars.fly.dev/](https://ftl-beyond-stars.fly.dev/)
+- **FTL Simulation Lab:** [index.html](https://ftl-beyond-stars.fly.dev/index.html) — Interactive Alcubierre/Lentz/Krasnikov warp metric visualizer, propulsion trade-off designer, and star-to-star trajectory simulator.
+- **Newton, Thermodynamics & Space Constraints:** [physics-laws.html](https://ftl-beyond-stars.fly.dev/physics-laws.html) — Newton's Laws of Motion, Laws of Thermodynamics, Tsiolkovsky Rocket Equation simulator, and hard deep-space constraints.
+- **Current Propulsion Technologies:** [propulsion.html](https://ftl-beyond-stars.fly.dev/propulsion.html) — Chemical, Ion/Hall-Effect, Nuclear Thermal/Electric, Laser-Beamed Sails, Fusion, and Antimatter/FTL comparison.
+
+## Local Development
+
+```bash
+python3 -m http.server 30081
+# Open http://localhost:30081 in Google Chrome
+```
+
+## Repository
+
+- **GitHub:** [https://github.com/rifaterdemsahin/ftl](https://github.com/rifaterdemsahin/ftl)

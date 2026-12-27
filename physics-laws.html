@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton, Thermodynamics &amp; Space Constraints // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(251, 113, 133, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(192, 132, 252, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .tag.thermo { color: var(--rose); }
+    .tag.space { color: var(--emerald); }
+
+    .card h3 { font-size: 1.02rem; }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+
+    .calc-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .calc-panel { grid-template-columns: 1fr; }
+    }
+
+    .control-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+    .control-row span { font-family: var(--font-mono); color: var(--cyan); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+
+    .result-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .metric-k { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .metric-v { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--amber); margin-top: 4px; }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">FTL</div>
+        <div>
+          <h1>PHYSICS LAWS &amp; SPACE CONSTRAINTS</h1>
+          <p>Why Newton &amp; Thermodynamics Force Us Toward Metric Engineering</p>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a href="index.html" class="nav-pill">FTL Simulation Lab</a>
+        <a href="physics-laws.html" class="nav-pill active">Newton &amp; Thermodynamics</a>
+        <a href="propulsion.html" class="nav-pill">Current Propulsion</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-kicker">Foundational Physics // The Wall Before the Stars</div>
+      <h2>To break past light speed, we must understand the rules we are trying to outmaneuver.</h2>
+      <p>
+        Every spacecraft built today obeys Newton's Laws of Motion and the Laws of Thermodynamics inside the harsh
+        environment of deep space. These laws explain why chemical rockets cannot reach the stars—and why FTL
+        research focuses on curving spacetime rather than throwing propellant out the back.
+      </p>
+    </section>
+
+    <h2 class="section-title">1. Newton's Laws of Motion in Space</h2>
+    <div class="grid-3">
+      <article class="card">
+        <div class="tag">Newton's First Law // Inertia</div>
+        <h3>Coasting Forever in Vacuum</h3>
+        <p>
+          An object in motion stays in motion unless acted upon by a net external force. In deep space there is no air
+          drag, so once a probe accelerates, it coasts for centuries without burning fuel—but it also cannot brake
+          without expending equal impulse in reverse.
+        </p>
+        <div class="eq">ΣF = 0  ⇒  v = constant</div>
+      </article>
+
+      <article class="card">
+        <div class="tag">Newton's Second Law // F = ma</div>
+        <h3>Acceleration vs. Crew &amp; Mass</h3>
+        <p>
+          Force equals mass times acceleration (F = dp/dt). Humans can only sustain ~1–3 g long-term. Worse, as velocity
+          approaches c, relativistic momentum p = γmv grows toward infinity, requiring ever-larger forces for smaller
+          gains in speed.
+        </p>
+        <div class="eq">F = dp/dt = γ³ m a (longitudinal)</div>
+      </article>
+
+      <article class="card">
+        <div class="tag">Newton's Third Law // Action-Reaction</div>
+        <h3>The Tyranny of the Rocket Equation</h3>
+        <p>
+          To push a ship forward, you must throw propellant mass backward. Because you must carry the fuel needed to
+          accelerate the remaining fuel, required propellant grows exponentially with Δv—the fundamental wall of
+          reaction propulsion.
+        </p>
+        <div class="eq">Δv = v_e · ln(m₀ / m_f)</div>
+      </article>
+    </div>
+
+    <div class="calc-panel">
+      <div>
+        <h3 style="margin-bottom:8px;">Tsiolkovsky Rocket Equation Simulator</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          See why reaction propulsion fails at relativistic speeds: adjust target Δv (% of light speed) and exhaust
+          velocity (I<sub>sp</sub>) to compute the required propellant-to-payload mass ratio.
+        </p>
+        <div class="control-group">
+          <div class="control-row">
+            <label for="sl-dv">Target Δv (% of c)</label>
+            <span id="out-dv">1.0% c (3,000 km/s)</span>
+          </div>
+          <input type="range" id="sl-dv" min="0.1" max="10" step="0.1" value="1.0" />
+        </div>
+        <div class="control-group">
+          <div class="control-row">
+            <label for="sl-isp">Specific Impulse I<sub>sp</sub> (seconds)</label>
+            <span id="out-isp">450 s (Chemical LH2)</span>
+          </div>
+          <input type="range" id="sl-isp" min="300" max="100000" step="100" value="450" />
+        </div>
+      </div>
+      <div class="result-box">
+        <div>
+          <div class="metric-k">Exhaust Velocity (v_e)</div>
+          <div class="metric-v" id="res-ve">4.41 km/s</div>
+        </div>
+        <div>
+          <div class="metric-k">Mass Ratio (m₀ / m_f)</div>
+          <div class="metric-v" id="res-ratio">10^295</div>
+        </div>
+        <div>
+          <div class="metric-k">Proxima Transit (at Δv)</div>
+          <div class="metric-v" id="res-time">424 yr</div>
+        </div>
+        <div>
+          <div class="metric-k">Verdict</div>
+          <div class="metric-v" id="res-verdict" style="color:var(--rose);">Impossible</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">2. Laws of Thermodynamics in Propulsion &amp; Space</h2>
+    <div class="grid-2">
+      <article class="card">
+        <div class="tag thermo">Zeroth Law // Thermal Equilibrium</div>
+        <h3>Extreme Hot &amp; Cold in Direct Sunlight</h3>
+        <p>
+          Two systems in thermal equilibrium share the same temperature. Without an atmosphere to buffer heat, the
+          sunlit hull of a spacecraft can exceed +120 °C while the shadowed side plunges below −150 °C, demanding
+          multi-layer insulation (MLI) and active heat-pipe loops.
+        </p>
+        <div class="eq">T_eq = [ (1 - α) S / (4 ε σ) ]^(1/4)</div>
+      </article>
+
+      <article class="card">
+        <div class="tag thermo">First Law // Conservation of Energy</div>
+        <h3>No Free Kinetic Energy</h3>
+        <p>
+          ΔU = Q − W. Every joule of kinetic energy in a starship must come from chemical bonds, nuclear binding
+          energy, matter-antimatter annihilation, or external beamed power. Reaching even 0.1c with a 1,000-ton ship
+          requires ~4.5 × 10¹⁷ J—comparable to global annual electricity consumption.
+        </p>
+        <div class="eq">E_k = (γ - 1) m c²</div>
+      </article>
+
+      <article class="card">
+        <div class="tag thermo">Second Law // Entropy &amp; Waste Heat</div>
+        <h3>The Radiator Bottleneck</h3>
+        <p>
+          No heat engine can convert 100% of thermal energy into work (η ≤ 1 − T_c/T_h). In vacuum there is no
+          conduction or convection—waste heat can ONLY leave via thermal radiation. High-power fusion or antimatter
+          drives require colossal glowing radiator wings to avoid melting the ship.
+        </p>
+        <div class="eq">P_rad = ε σ A (T⁴ - T_space⁴)</div>
+      </article>
+
+      <article class="card">
+        <div class="tag thermo">Third Law // Absolute Zero</div>
+        <h3>Cryogenic Boil-Off &amp; Superconductors</h3>
+        <p>
+          Entropy approaches a minimum as T → 0 K, and absolute zero cannot be reached in finite steps. Storing liquid
+          hydrogen (20 K), antimatter traps, or high-field superconducting warp coils over multi-year transits
+          requires continuous cryocooling power against parasitic heat leaks.
+        </p>
+        <div class="eq">lim (T → 0) ΔS = 0</div>
+      </article>
+    </div>
+
+    <h2 class="section-title">3. Hard Constraints of the Space Environment</h2>
+    <div class="grid-3">
+      <article class="card">
+        <div class="tag space">Constraint 01 // Vacuum &amp; No Medium</div>
+        <h3>Nothing to Push Against</h3>
+        <p>
+          Space is near-perfect vacuum (~1 atom/cm³ in the interstellar medium). Wings, propellers, and jet intakes do
+          not work; only momentum exchange (rockets), photon pressure (sails), or spacetime metric gradients can
+          accelerate a vessel.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="tag space">Constraint 02 // Ionizing Radiation</div>
+        <h3>Galactic Cosmic Rays &amp; ISM Blueshift</h3>
+        <p>
+          Beyond Earth's magnetosphere, high-energy protons and heavy nuclei damage DNA and electronics. At relativistic
+          speeds (v &gt; 0.1c), sparse interstellar hydrogen atoms hit the bow like a particle-accelerator beam.
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="tag space">Constraint 03 // Light-Speed Latency</div>
+        <h3>Autonomous Operations Required</h3>
+        <p>
+          Radio waves travel at c. Commands take 4.24 years one-way to Proxima Centauri. Interstellar craft must have
+          fully autonomous navigation, fault recovery, and life-support without waiting for Earth.
+        </p>
+      </article>
+    </div>
+
+    <footer>
+      <div>FTL // Beyond the Stars — Physics &amp; Space Constraints</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">← Back to FTL Simulation Lab</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const slDv = document.getElementById('sl-dv');
+    const slIsp = document.getElementById('sl-isp');
+
+    function updateRocketCalc() {
+      const pctC = parseFloat(slDv.value);
+      const isp = parseFloat(slIsp.value);
+      const c = 299792.458; // km/s
+      const dv = (pctC / 100) * c;
+      const ve = (isp * 9.80665) / 1000; // km/s
+
+      document.getElementById('out-dv').textContent = `${pctC.toFixed(1)}% c (${Math.round(dv).toLocaleString()} km/s)`;
+      document.getElementById('out-isp').textContent = `${isp.toLocaleString()} s`;
+      document.getElementById('res-ve').textContent = `${ve.toFixed(2)} km/s`;
+
+      const exponent = dv / ve;
+      const log10Ratio = exponent / Math.LN10;
+
+      let ratioText;
+      if (log10Ratio > 12) {
+        ratioText = `10^${Math.round(log10Ratio).toLocaleString()}`;
+      } else {
+        ratioText = Math.exp(exponent).toFixed(2) + '×';
+      }
+      document.getElementById('res-ratio').textContent = ratioText;
+
+      const years = 4.24 / (pctC / 100);
+      document.getElementById('res-time').textContent = `${years.toFixed(1)} yr`;
+
+      const verdictEl = document.getElementById('res-verdict');
+      if (log10Ratio <= 1.5) {
+        verdictEl.textContent = 'Feasible (Single/2-Stage)';
+        verdictEl.style.color = 'var(--emerald)';
+      } else if (log10Ratio <= 3.0) {
+        verdictEl.textContent = 'Extreme Multi-Stage';
+        verdictEl.style.color = 'var(--amber)';
+      } else {
+        verdictEl.textContent = 'Impossible (> Universe Mass)';
+        verdictEl.style.color = 'var(--rose)';
+      }
+    }
+
+    slDv.addEventListener('input', updateRocketCalc);
+    slIsp.addEventListener('input', updateRocketCalc);
+    updateRocketCalc();
+  </script>
+</body>
+</html>
