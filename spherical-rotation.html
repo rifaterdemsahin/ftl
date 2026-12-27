@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔮 Spherical Rotation &amp; Circular Motion Theory // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(129, 140, 248, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--indigo);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--cyan);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.yes { border-top: 3px solid var(--emerald); }
+    .card.warn { border-top: 3px solid var(--amber); }
+    .card.no { border-top: 3px solid var(--rose); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="🔮 SPHERICAL ROTATION &amp; CIRCULAR MOTION"
+         data-subtitle="🌀 If Magnetic Balls Orbit Inside a Sphere, Can Circular Motion Convert to Linear Thrust?"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">🌀 Rotational Dynamics // Non-Linear Thruster Investigation</div>
+      <h2>What if the magnetic balls rotate continuously inside a sphere instead of firing linearly? 🔮</h2>
+      <p>
+        Instead of slamming balls back and forth in a straight line, suppose nuclear electricity spins magnetic balls
+        around a spherical chamber—even speeding them up on one side of the sphere and slowing them on the other.
+        Does circular motion convert into net forward motion, or only rotation and wobble? Let's test it! 🧪
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // Spherical Magnetic Chamber &amp; Centrifugal Forces</h3>
+        <span class="badge">🔄 F_c = m·v² / r</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 230" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Left: Spherical Chamber -->
+          <rect x="20" y="20" width="440" height="190" rx="14" fill="#0b1120" stroke="#818cf8" stroke-width="2"/>
+          <text x="38" y="44" fill="#818cf8" font-family="monospace" font-size="12" font-weight="bold">🔮 SPHERICAL MAGNETIC STATOR</text>
+
+          <circle cx="155" cy="122" r="64" fill="#11192c" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="155" cy="122" r="46" fill="none" stroke="#c084fc" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <!-- Orbiting Ball at top -->
+          <circle cx="155" cy="76" r="9" fill="#fb7185"/>
+          <line x1="155" y1="76" x2="155" y2="42" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="170" y="54" fill="#fbbf24" font-family="monospace" font-size="10">⬆️ F_centrifugal (Fast?)</text>
+
+          <text x="242" y="92" fill="#e2e8f0" font-family="monospace" font-size="11">• Coils spin ball at ω</text>
+          <text x="242" y="114" fill="#94a3b8" font-family="monospace" font-size="11">• Ball pushes wall out</text>
+          <text x="242" y="136" fill="#34d399" font-family="monospace" font-size="11">• Hull counter-rotates 🔄</text>
+          <text x="242" y="158" fill="#fb7185" font-family="monospace" font-size="11">• CoM stays fixed! ⚖️</text>
+
+          <!-- Right: Asymmetric Speed Cancellation -->
+          <rect x="490" y="20" width="450" height="190" rx="14" fill="#0b1120" stroke="#fbbf24" stroke-width="2"/>
+          <text x="508" y="44" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">⚡ ASYMMETRIC ORBIT (Fast Top / Slow Bottom)</text>
+
+          <text x="512" y="78" fill="#38bdf8" font-family="monospace" font-size="11">Top Half (Fast v₁):</text>
+          <text x="524" y="98" fill="#94a3b8" font-family="monospace" font-size="10">Stronger F₁ = mv₁²/r, BUT shorter time Δt₁ = πr/v₁</text>
+
+          <text x="512" y="128" fill="#c084fc" font-family="monospace" font-size="11">Bottom Half (Slow v₂):</text>
+          <text x="524" y="148" fill="#94a3b8" font-family="monospace" font-size="10">Weaker F₂ = mv₂²/r, BUT longer time Δt₂ = πr/v₂</text>
+
+          <rect x="512" y="164" width="406" height="32" rx="6" fill="rgba(251,113,133,0.12)" stroke="#fb7185"/>
+          <text x="528" y="185" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold">∮ (F_centrifugal + F_tangential) dt = 0  (Exact Cancel!)</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE SPHERICAL ORBIT PLAYER -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Spherical Magnetic Orbit Simulator</h3>
+        <span class="badge" id="sphere-badge">⏸️ ROTOR STOPPED</span>
+      </div>
+      <canvas id="sphereCanvas" width="880" height="300"></canvas>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+        <button id="btn-sphere-toggle" style="background:linear-gradient(135deg,#059669,#0284c7);">▶️ Start Sphere Orbit</button>
+        <button id="btn-asym-toggle">⚡ Mode: Uniform Speed</button>
+        <div style="flex:1; min-width:220px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
+            <label for="sl-elec-s">⚡ Electricity Input (Rotor Speed)</label>
+            <span id="val-elec-s" style="font-family:var(--font-mono); color:var(--amber); font-weight:700;">150 MW</span>
+          </div>
+          <input type="range" id="sl-elec-s" min="20" max="500" step="10" value="150" style="width:100%; accent-color:var(--amber);" />
+        </div>
+      </div>
+      <div id="sphere-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Sphere Center: (440, 150) | System Center of Mass: (440.0, 150.0) | Net Linear Drift: 0.00 px
+      </div>
+    </section>
+
+    <!-- 3 OUTCOMES -->
+    <div class="grid-3">
+      <article class="card yes">
+        <h3>✅ 1. Ship Rotation (Works!)</h3>
+        <p>
+          Rotating magnetic balls inside the sphere creates angular momentum <strong>L = I·ω</strong>. By conservation of
+          angular momentum, the spaceship hull rotates in the opposite direction—ideal for <strong>steering, aiming,
+          and gyroscopic stabilization</strong> (Control Moment Gyroscopes).
+        </p>
+        <div class="eq">L_ship = -L_balls  (Pure Torque ✅)</div>
+      </article>
+
+      <article class="card warn">
+        <h3>⭕ 2. Circular Wobble (Not Travel)</h3>
+        <p>
+          If a single ball orbits inside the sphere, the sphere orbits a tiny counter-circle around the shared Center of
+          Mass. That looks like circular motion locally, but the <strong>average position never leaves the starting
+          point</strong>.
+        </p>
+        <div class="eq">r_sphere = -(m_ball / M_ship) · r_ball</div>
+      </article>
+
+      <article class="card no">
+        <h3>❌ 3. Linear Propulsion (Impossible)</h3>
+        <p>
+          Even if AI varies the electricity to spin the ball faster at the top and slower at the bottom (the classic
+          "asymmetric centrifugal / Dean Drive" idea), the <strong>impulse integral over every closed orbit is still
+          zero</strong> because time spent × force balances out.
+        </p>
+        <div class="eq">∮ F_net(t) dt = 0  ⇒  Δv_CoM = 0 m/s</div>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('sphereCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let running = false;
+    let asymmetric = false;
+    let theta = 0;
+    let hullSpin = 0;
+
+    const btnToggle = document.getElementById('btn-sphere-toggle');
+    const btnAsym = document.getElementById('btn-asym-toggle');
+    const badge = document.getElementById('sphere-badge');
+    const slElec = document.getElementById('sl-elec-s');
+
+    slElec.addEventListener('input', () => {
+      document.getElementById('val-elec-s').textContent = `${slElec.value} MW`;
+    });
+
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? '⏹️ Stop Sphere Orbit' : '▶️ Start Sphere Orbit';
+      btnToggle.style.background = running
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+      badge.textContent = running ? '🟢 ORBITING' : '⏸️ ROTOR STOPPED';
+    });
+
+    btnAsym.addEventListener('click', () => {
+      asymmetric = !asymmetric;
+      btnAsym.textContent = asymmetric ? '⚡ Mode: Asymmetric (Fast Top)' : '⚡ Mode: Uniform Speed';
+    });
+
+    const comX = 440;
+    const comY = 150;
+    const R = 75;
+    const massRatio = 0.22; // m_ball / (M_ship + m_ball)
+
+    let last = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      if (running) {
+        const baseOmega = 1.2 + (parseInt(slElec.value, 10) / 500) * 5.0;
+        // If asymmetric, ball moves faster at top (sin(theta) < 0) and slower at bottom
+        const speedFactor = asymmetric ? (1.0 - 0.55 * Math.sin(theta)) : 1.0;
+        const omega = baseOmega * speedFactor;
+        theta += omega * dt;
+        hullSpin -= omega * 0.18 * dt;
+      }
+
+      // Ball relative to sphere center
+      const relX = Math.cos(theta) * R;
+      const relY = Math.sin(theta) * R;
+
+      // Sphere center shifts so CoM stays EXACTLY at (comX, comY)
+      const sphereX = comX - massRatio * relX;
+      const sphereY = comY - massRatio * relY;
+      const ballX = sphereX + relX;
+      const ballY = sphereY + relY;
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw fixed CoM crosshair
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(comX, 20); ctx.lineTo(comX, 280);
+      ctx.moveTo(260, comY); ctx.lineTo(620, comY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw rotating sphere hull
+      ctx.save();
+      ctx.translate(sphereX, sphereY);
+      ctx.rotate(hullSpin);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Reference spoke to show hull counter-rotation
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-R - 18, 0); ctx.lineTo(R + 18, 0);
+      ctx.moveTo(0, -R - 18); ctx.lineTo(0, R + 18);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw orbit track
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(sphereX, sphereY, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw ball
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(ballX, ballY, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw CoM dot
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(comX, comY, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillText('CoM (Fixed)', comX + 10, comY - 10);
+
+      document.getElementById('sphere-msg').textContent =
+        `Sphere: (${sphereX.toFixed(1)}, ${sphereY.toFixed(1)}) | Fixed CoM: (${comX}, ${comY}) | Hull Spin: ${(hullSpin * 57.3 % 360).toFixed(0)}° | Net Linear Drift: 0.00 px`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

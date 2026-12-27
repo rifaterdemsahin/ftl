@@ -1,5 +1,5 @@
 (function renderSharedChrome() {
-  const LAST_DEPLOYED = '2026-12-27 12:36 UTC';
+  const LAST_DEPLOYED = '2026-12-27 12:38 UTC';
 
   const mount = document.getElementById('shared-header');
   if (mount) {
@@ -11,6 +11,7 @@
       { href: 'sci-fi.html', label: '🎬 Sci-Fi FTL' },
       { href: 'skateboard.html', label: '🛹 Skateboard' },
       { href: 'internal-stiction-theory.html', label: '🧲 Engine Theory' },
+      { href: 'spherical-rotation.html', label: '🔮 Sphere Rotation' },
       { href: 'whitepaper.html', label: '📄 Whitepaper' }
     ];
 
