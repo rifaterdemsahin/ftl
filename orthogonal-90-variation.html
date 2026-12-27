@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📐 90° Orthogonal Variation Engine // FTL Lab</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--violet);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--violet);
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #03060d;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card.yes { border-top: 3px solid var(--emerald); }
+    .card.no { border-top: 3px solid var(--rose); }
+    .card p { font-size: 0.88rem; color: var(--muted); }
+    .eq {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: rgba(5, 8, 17, 0.75);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: var(--cyan);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="📐 90° ORTHOGONAL VARIATION ENGINE"
+         data-subtitle="🔄 Actively Switching Ball Orbits by 90° with the Engine to Generate Torque vs. Linear Motion"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">📐 Case C Deep Dive // Dynamic 90° Orthogonal Switching</div>
+      <h2>If the engine actively shifts the ball's path by 90° orthogonal angles, what motion does it create? 🤔</h2>
+      <p>
+        In Case C, instead of just holding two balls at 90°, suppose the <strong>AI-controlled magnetic engine
+        actively flips/switches the ball's orbital plane by 90°</strong> (from Horizontal X-Y to Vertical Y-Z). Does
+        this 90° turn create linear thrust, or massive rotational torque? Let's test and argue it! 🧪
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>📐 Architectural Diagram // 90° Orthogonal Plane-Switching Engine</h3>
+        <span class="badge">🔄 τ = ΔL / Δt (Gyroscopic Torque)</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 215" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- Phase 1: 0 deg -->
+          <rect x="20" y="20" width="275" height="175" rx="12" fill="#11192c" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="36" y="44" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">1️⃣ PLANE A (0° Horizontal)</text>
+          <ellipse cx="155" cy="110" rx="75" ry="24" fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <circle cx="230" cy="110" r="8" fill="#fb7185"/>
+          <text x="36" y="162" fill="#94a3b8" font-family="monospace" font-size="10">Angular Mom: L_z (Up)</text>
+          <text x="36" y="178" fill="#e2e8f0" font-family="monospace" font-size="10">Ball moves in X-Y plane</text>
+
+          <!-- Arrow 90 deg flip -->
+          <line x1="295" y1="108" x2="345" y2="108" stroke="#c084fc" stroke-width="2.5"/>
+          <polygon points="345,103 355,108 345,113" fill="#c084fc"/>
+          <text x="298" y="94" fill="#c084fc" font-family="monospace" font-size="10" font-weight="bold">90° FLIP</text>
+
+          <!-- Phase 2: 90 deg -->
+          <rect x="355" y="20" width="275" height="175" rx="12" fill="#11192c" stroke="#c084fc" stroke-width="1.8"/>
+          <text x="371" y="44" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">2️⃣ PLANE B (90° Orthogonal)</text>
+          <ellipse cx="490" cy="110" rx="24" ry="62" fill="none" stroke="#c084fc" stroke-width="2"/>
+          <circle cx="490" cy="48" r="8" fill="#fb7185"/>
+          <text x="371" y="162" fill="#94a3b8" font-family="monospace" font-size="10">Angular Mom: L_x (Side)</text>
+          <text x="371" y="178" fill="#c084fc" font-family="monospace" font-size="10">Engine bends ball 90°!</text>
+
+          <!-- Arrow Outcome -->
+          <line x1="630" y1="108" x2="670" y2="108" stroke="#34d399" stroke-width="2.5"/>
+          <polygon points="670,103 680,108 670,113" fill="#34d399"/>
+
+          <!-- Outcome Box -->
+          <rect x="680" y="20" width="260" height="175" rx="12" fill="#0b1120" stroke="#34d399" stroke-width="2"/>
+          <text x="696" y="44" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">📊 RESULTING MOTION</text>
+          <text x="696" y="76" fill="#34d399" font-family="monospace" font-size="11">✅ STRONG 90° TORQUE!</text>
+          <text x="696" y="96" fill="#94a3b8" font-family="monospace" font-size="10">Ship turns sharply (CMG)</text>
+          <text x="696" y="128" fill="#fb7185" font-family="monospace" font-size="11">❌ LINEAR TRAVEL: 0</text>
+          <text x="696" y="148" fill="#94a3b8" font-family="monospace" font-size="10">90° coil impulse cancels</text>
+          <text x="696" y="166" fill="#fbbf24" font-family="monospace" font-size="10">CoM stays locked! ⚖️</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 90-DEGREE VARIATION SIMULATOR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>🎮 Interactive 90° Orthogonal Switching Simulator</h3>
+        <span class="badge" id="ortho-badge">📐 PLANE: 0° HORIZONTAL</span>
+      </div>
+      <canvas id="orthoCanvas" width="880" height="300"></canvas>
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px;">
+        <button id="btn-ortho-toggle">▶️ Start 90° Engine</button>
+        <button id="btn-ortho-flip" style="background:linear-gradient(135deg,#7c3aed,#ec4899);">📐 Switch 90° Plane Now!</button>
+        <button id="btn-ortho-auto" style="background:#1e293b;">🔁 Auto-Switch 90°: OFF</button>
+      </div>
+      <div id="ortho-msg" style="font-family:var(--font-mono); font-size:0.82rem; color:var(--muted); margin-top:10px;">
+        Plane: 0° | Hull Turn Angle: 0° | System CoM: (440.0, 150.0) (Zero Linear Drift!)
+      </div>
+    </section>
+
+    <!-- ARGUMENT -->
+    <div class="grid-2">
+      <article class="card yes">
+        <h3>✅ Argument For Motion: Massive Gyroscopic Torque (CMG)</h3>
+        <p>
+          When the engine forces a fast-moving ball to change its orbital plane by 90°, the change in angular momentum
+          is huge: <strong>$|\Delta \vec{L}| = \sqrt{2}\,L$</strong>. By conservation of angular momentum, the ship
+          experiences an immediate, powerful <strong>rotational kick</strong>! This is the exact physics behind
+          <em>Control Moment Gyroscopes (CMGs)</em> that rotate the International Space Station using only electricity.
+        </p>
+        <div class="eq">τ_ship = -dL_ball / dt = -(L_90° - L_0°) / Δt  (High Torque ✅)</div>
+      </article>
+
+      <article class="card no">
+        <h3>❌ Argument Against Linear Travel: 90° Turn = Equal Opposite Recoil</h3>
+        <p>
+          Could turning the ball 90° "throw" the ship forward? No: to bend a ball moving $+p_x$ into $+p_y$, the
+          magnetic stator coil must push the ball $(-p_x, +p_y)$, which pushes the ship $(+p_x, -p_y)$. Because the
+          ball stays inside the ship, every $90^\circ$ cornering force on the ball is mirrored by an equal and opposite
+          force on the hull—keeping the <strong>Center of Mass fixed</strong>.
+        </p>
+        <div class="eq">Δp_hull + Δp_ball = (+p_x, -p_y) + (-p_x, +p_y) = (0, 0)</div>
+      </article>
+    </div>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('orthoCanvas');
+    const ctx = canvas.getContext('2d');
+    const btnToggle = document.getElementById('btn-ortho-toggle');
+    const btnFlip = document.getElementById('btn-ortho-flip');
+    const btnAuto = document.getElementById('btn-ortho-auto');
+    const badge = document.getElementById('ortho-badge');
+
+    let running = false;
+    let autoFlip = false;
+    let targetPlane = 0; // 0 rad (horizontal) or Math.PI/2 (90 deg vertical)
+    let currentPlane = 0;
+    let ballTheta = 0;
+    let hullTurn = 0;
+    let flipTimer = 0;
+
+    btnToggle.addEventListener('click', () => {
+      running = !running;
+      btnToggle.textContent = running ? '⏹️ Stop 90° Engine' : '▶️ Start 90° Engine';
+      btnToggle.style.background = running
+        ? 'linear-gradient(135deg,#dc2626,#ea580c)'
+        : 'linear-gradient(135deg,#059669,#0284c7)';
+    });
+
+    function flipPlane() {
+      targetPlane = targetPlane === 0 ? Math.PI / 2 : 0;
+      badge.textContent = targetPlane === 0 ? '📐 PLANE: 0° HORIZONTAL' : '📐 PLANE: 90° ORTHOGONAL';
+    }
+
+    btnFlip.addEventListener('click', flipPlane);
+    btnAuto.addEventListener('click', () => {
+      autoFlip = !autoFlip;
+      btnAuto.textContent = autoFlip ? '🔁 Auto-Switch 90°: ON' : '🔁 Auto-Switch 90°: OFF';
+    });
+
+    const comX = 440, comY = 150, R = 85;
+    let last = performance.now();
+
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+
+      if (running) {
+        ballTheta += 3.6 * dt;
+        if (autoFlip) {
+          flipTimer += dt;
+          if (flipTimer > 1.8) {
+            flipTimer = 0;
+            flipPlane();
+          }
+        }
+      }
+
+      // Smoothly gimbal toward targetPlane; plane change induces hull torque!
+      const prevPlane = currentPlane;
+      currentPlane += (targetPlane - currentPlane) * Math.min(1, dt * 8);
+      const dPlane = currentPlane - prevPlane;
+      hullTurn -= dPlane * 0.75; // Gyroscopic reaction kick on hull!
+
+      // Ball position in rotated orbital plane
+      const rx = Math.cos(ballTheta) * R;
+      const ry = Math.sin(ballTheta) * 26;
+      const bx = rx * Math.cos(currentPlane) - ry * Math.sin(currentPlane);
+      const by = rx * Math.sin(currentPlane) + ry * Math.cos(currentPlane);
+
+      // Hull wobbles slightly opposite to keep CoM fixed
+      const sphereX = comX - 0.14 * bx;
+      const sphereY = comY - 0.14 * by;
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Fixed CoM crosshair
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(comX, 16); ctx.lineTo(comX, 284);
+      ctx.moveTo(260, comY); ctx.lineTo(620, comY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Hull sphere
+      ctx.save();
+      ctx.translate(sphereX, sphereY);
+      ctx.rotate(hullTurn);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(11, 17, 32, 0.85)';
+      ctx.beginPath();
+      ctx.arc(0, 0, R + 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(-R - 16, 0); ctx.lineTo(R + 16, 0);
+      ctx.moveTo(0, -R - 16); ctx.lineTo(0, R + 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Active orbital ellipse
+      ctx.save();
+      ctx.translate(sphereX, sphereY);
+      ctx.rotate(currentPlane);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, R, 26, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Ball
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(sphereX + bx, sphereY + by, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // CoM dot
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(comX, comY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      document.getElementById('ortho-msg').textContent =
+        `Plane: ${Math.round(currentPlane * 57.3)}° | Hull Gyro Turn: ${Math.round(hullTurn * 57.3)}° | Fixed CoM: (${comX}, ${comY}) | Linear Drift: 0.00 px`;
+
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

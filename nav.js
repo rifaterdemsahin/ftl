@@ -1,5 +1,5 @@
 (function renderSharedChrome() {
-  const LAST_DEPLOYED = '2026-12-27 12:46 UTC';
+  const LAST_DEPLOYED = '2026-12-27 12:48 UTC';
 
   const mount = document.getElementById('shared-header');
   if (mount) {
@@ -13,6 +13,7 @@
       { href: 'internal-stiction-theory.html', label: '🧲 Engine Theory' },
       { href: 'spherical-rotation.html', label: '🔮 Sphere Rotation' },
       { href: 'two-ball-orientations.html', label: '🔴🔵 2-Ball Orientations' },
+      { href: 'orthogonal-90-variation.html', label: '📐 90° Orthogonal' },
       { href: 'variable-speed-com.html', label: '⚡ Variable Speeds' },
       { href: 'atomic-electron-drive.html', label: '⚛️ Atomic Orbit' },
       { href: 'agents.html', label: '🤖 Agents' },
