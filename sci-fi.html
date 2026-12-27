@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎬 Sci-Fi FTL Solutions // Beyond the Stars</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-panel: #0b1120;
+      --bg-card: #11192c;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --violet: #c084fc;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        linear-gradient(to right, rgba(30, 41, 59, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.18) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: 0.03em; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      color: var(--text);
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .hero {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--violet);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 28px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--violet);
+      margin-bottom: 6px;
+    }
+    .hero h2 { font-size: 1.55rem; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; max-width: 920px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--violet);
+    }
+
+    .scifi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 900px) {
+      .scifi-grid { grid-template-columns: 1fr; }
+    }
+
+    .scifi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scifi-card h3 { font-size: 1.08rem; }
+    .scifi-card p { font-size: 0.88rem; color: var(--muted); }
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .reality-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      margin-top: auto;
+    }
+    .reality-box strong {
+      font-family: var(--font-mono);
+      color: var(--emerald);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    td.mono { font-family: var(--font-mono); color: var(--cyan); }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="container">
+    <div id="shared-header"
+         data-title="🎬 SCIENCE FICTION FTL SOLUTIONS"
+         data-subtitle="🌌 How Iconic Universes Solve Faster-Than-Light Travel — And How They Map to Real Physics"></div>
+    <script src="nav.js"></script>
+
+    <section class="hero">
+      <div class="hero-kicker">📚 Speculative Inspiration // From Fiction to Physics</div>
+      <h2>Every real-world FTL equation started as a thought experiment in science fiction. 🛸✨</h2>
+      <p>
+        Before Miguel Alcubierre published his 1994 warp metric paper, Star Trek had already popularized the idea of
+        curving space around a starship. 🖖 Here is how major sci-fi universes bypass Einstein's speed limit — and
+        where each concept connects to modern theoretical physics. 🔬
+      </p>
+    </section>
+
+    <!-- ARCHITECTURAL DIAGRAM -->
+    <section class="panel">
+      <div class="panel-head">
+        <h3>📐 Architectural Diagram // 4 Sci-Fi FTL Paradigms</h3>
+        <span class="badge">🗺️ Spacetime Topology Comparison</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 960 220" width="100%" style="min-width:660px; background:#03060d; border-radius:10px; border:1px solid #1e293b;">
+          <!-- 1 Warp Bubble -->
+          <rect x="20" y="20" width="215" height="178" rx="10" fill="#11192c" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="34" y="44" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold">🖖 WARP BUBBLE</text>
+          <ellipse cx="127" cy="105" rx="68" ry="34" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-dasharray="4 3"/>
+          <polygon points="115,98 145,105 115,112" fill="#e2e8f0"/>
+          <text x="34" y="160" fill="#94a3b8" font-family="monospace" font-size="10">Star Trek / Alcubierre</text>
+          <text x="34" y="178" fill="#34d399" font-family="monospace" font-size="10">Moves space, not ship</text>
+
+          <!-- 2 Hyperspace -->
+          <rect x="255" y="20" width="215" height="178" rx="10" fill="#11192c" stroke="#fbbf24" stroke-width="1.6"/>
+          <text x="269" y="44" fill="#fbbf24" font-family="monospace" font-size="12" font-weight="bold">⭐ HYPERSPACE</text>
+          <line x1="280" y1="84" x2="445" y2="84" stroke="#94a3b8" stroke-dasharray="3 3"/>
+          <line x1="280" y1="126" x2="445" y2="126" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="295" y="76" fill="#94a3b8" font-family="monospace" font-size="9">Realspace (Slow)</text>
+          <text x="295" y="118" fill="#fbbf24" font-family="monospace" font-size="9">Sub-Dimension Shortcut</text>
+          <text x="269" y="160" fill="#94a3b8" font-family="monospace" font-size="10">Star Wars / Babylon 5</text>
+          <text x="269" y="178" fill="#fbbf24" font-family="monospace" font-size="10">Extra-dimensional layer</text>
+
+          <!-- 3 Foldspace -->
+          <rect x="490" y="20" width="215" height="178" rx="10" fill="#11192c" stroke="#c084fc" stroke-width="1.6"/>
+          <text x="504" y="44" fill="#c084fc" font-family="monospace" font-size="12" font-weight="bold">🏜️ FOLDSPACE / JUMP</text>
+          <path d="M 520 82 Q 597 148 675 82" fill="none" stroke="#c084fc" stroke-width="2.2"/>
+          <circle cx="555" cy="108" r="4" fill="#34d399"/>
+          <circle cx="640" cy="108" r="4" fill="#fb7185"/>
+          <line x1="555" y1="108" x2="640" y2="108" stroke="#34d399" stroke-dasharray="3 2" stroke-width="1.5"/>
+          <text x="504" y="160" fill="#94a3b8" font-family="monospace" font-size="10">Dune / BSG</text>
+          <text x="504" y="178" fill="#c084fc" font-family="monospace" font-size="10">Instantaneous A → B</text>
+
+          <!-- 4 Wormhole -->
+          <rect x="725" y="20" width="215" height="178" rx="10" fill="#11192c" stroke="#34d399" stroke-width="1.6"/>
+          <text x="739" y="44" fill="#34d399" font-family="monospace" font-size="12" font-weight="bold">🌀 WORMHOLE BRIDGE</text>
+          <ellipse cx="775" cy="105" rx="16" ry="26" fill="none" stroke="#34d399" stroke-width="2"/>
+          <ellipse cx="890" cy="105" rx="16" ry="26" fill="none" stroke="#34d399" stroke-width="2"/>
+          <line x1="775" y1="79" x2="890" y2="79" stroke="#38bdf8" stroke-width="1.5"/>
+          <line x1="775" y1="131" x2="890" y2="131" stroke="#38bdf8" stroke-width="1.5"/>
+          <text x="739" y="160" fill="#94a3b8" font-family="monospace" font-size="10">Interstellar / Stargate</text>
+          <text x="739" y="178" fill="#34d399" font-family="monospace" font-size="10">Einstein-Rosen Throat</text>
+        </svg>
+      </div>
+    </section>
+
+    <div class="scifi-grid">
+      <article class="scifi-card">
+        <div class="tag">🖖 Star Trek // Subspace Warp Field</div>
+        <h3>1. Warp Drive (Dilithium + Matter/Antimatter)</h3>
+        <p>
+          Starships channel plasma from a matter-antimatter reactor through warp nacelles to generate a subspace
+          displacement field. The ship sits inside a flat bubble while spacetime itself moves around it.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Direct inspiration for the 1994 <em>Alcubierre Metric</em>. Flat local
+          interior (zero g-force, zero time dilation), though real physics lacks "subspace" and needs negative energy or
+          extreme soliton energy.
+        </div>
+      </article>
+
+      <article class="scifi-card">
+        <div class="tag">⭐ Star Wars // Alternate Dimension</div>
+        <h3>2. Hyperdrive (Hyperspace Lanes &amp; Navicomputers)</h3>
+        <p>
+          Ships accelerate to light speed and slip into "hyperspace," a parallel dimension where every point maps to
+          realspace at vastly compressed distances. Massive stars cast "mass shadows" that can rip ships out of
+          hyperspace.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Speculative extra-dimensional bulk shortcuts (brane cosmology). No
+          experimental evidence exists for a navigable higher dimension with faster-than-c propagation.
+        </div>
+      </article>
+
+      <article class="scifi-card">
+        <div class="tag">🏜️ Dune // Holtzman Effect</div>
+        <h3>3. Foldspace (Folding Two Points Together)</h3>
+        <p>
+          Spacing Guild Heighliners use Holtzman engines to fold spacetime so the origin and destination touch. Because
+          blind jumps risk colliding with stars, Spice-enhanced Navigators use prescience to pick a safe path.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Equivalent to creating a temporary, non-traversable-for-long
+          <em>Einstein-Rosen Bridge</em> or topological shortcut, bypassing the horizon-steering problem via
+          precognition.
+        </div>
+      </article>
+
+      <article class="scifi-card">
+        <div class="tag">🚀 Battlestar Galactica // Quantum Jump</div>
+        <h3>4. Point-to-Point FTL Jump Drive</h3>
+        <p>
+          Instead of cruising continuously at FTL, ships "spin up" their FTL drives, compute a spatial coordinate jump,
+          and vanish at point A to reappear instantly at point B. Exceeding the safe calculation distance ("The Red
+          Line") risks jumping into solid rock.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Resembles macroscopic quantum tunneling or discontinuous wormhole
+          relocation. Highlights the real computational &amp; causal horizon problem of FTL navigation.
+        </div>
+      </article>
+
+      <article class="scifi-card">
+        <div class="tag">🌀 Interstellar / Stargate / Mass Effect</div>
+        <h3>5. Traversable Wormholes &amp; Mass Relays</h3>
+        <p>
+          Rather than carrying an FTL engine on every ship, fixed infrastructure (Stargates, Mass Relays, or
+          bulk-engineered wormholes) links two distant regions of space into a permanent corridor.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Closest to <em>Morris-Thorne Traversable Wormholes</em> and
+          <em>Krasnikov Tubes</em>—valid General Relativity solutions if stabilized by exotic negative-energy matter.
+        </div>
+      </article>
+
+      <article class="scifi-card">
+        <div class="tag">🌌 The Expanse // Hard Sci-Fi Baseline</div>
+        <h3>6. Epstein Drive (No FTL — Pure Fusion Realism)</h3>
+        <p>
+          The Expanse deliberately avoids FTL for human ships, using an ultra-efficient magnetic-inertial fusion drive
+          capable of sustained 1g+ acceleration. Even then, crossing the solar system takes days to months and radio
+          messages lag by minutes to hours.
+        </p>
+        <div class="reality-box">
+          <strong>🔬 Real Physics Link:</strong> Obeys Newton's 3rd Law and Thermodynamics. Demonstrates why without
+          FTL, even the nearest star (Proxima Centauri) remains a multi-decade generational journey.
+        </div>
+      </article>
+    </div>
+
+    <div class="panel" style="overflow-x:auto;">
+      <h3 style="margin-bottom:12px;">📊 Sci-Fi FTL Mechanisms vs. Real Physics Feasibility</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>🎬 Universe</th>
+            <th>⚙️ Mechanism</th>
+            <th>🧮 Closest Real Physics</th>
+            <th>🚧 Main Physics Hurdle</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🖖 Star Trek</td>
+            <td class="mono">Warp Field</td>
+            <td>Alcubierre / Lentz Metric</td>
+            <td>Exotic energy density &amp; bow blueshift</td>
+          </tr>
+          <tr>
+            <td>⭐ Star Wars</td>
+            <td class="mono">Hyperspace</td>
+            <td>Higher-Dimensional Bulk</td>
+            <td>No evidence of navigable bulk dimension</td>
+          </tr>
+          <tr>
+            <td>🏜️ Dune</td>
+            <td class="mono">Foldspace</td>
+            <td>Topological Pinch / Wormhole</td>
+            <td>Infinite tidal forces &amp; causality</td>
+          </tr>
+          <tr>
+            <td>🚀 BSG</td>
+            <td class="mono">Jump Drive</td>
+            <td>Macroscopic Tunneling</td>
+            <td>Violates local conservation / continuity</td>
+          </tr>
+          <tr>
+            <td>🌀 Interstellar</td>
+            <td class="mono">Wormhole</td>
+            <td>Morris-Thorne Metric</td>
+            <td>Requires negative-energy throat support</td>
+          </tr>
+          <tr>
+            <td>🌌 The Expanse</td>
+            <td class="mono">Epstein Fusion</td>
+            <td>D-He3 Magnetic Fusion</td>
+            <td>Radiator heat rejection &amp; reaction mass</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <div>🎬 FTL // Beyond the Stars — Science Fiction &amp; Theoretical Physics</div>
+      <div><a href="index.html" style="color:var(--cyan); text-decoration:none;">🛸 ← Back to FTL Simulation Lab</a></div>
+    </footer>
+  </div>
+</body>
+</html>

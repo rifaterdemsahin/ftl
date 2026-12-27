@@ -8,6 +8,7 @@
 - 🛸 **FTL Simulation Lab:** [index.html](https://ftl-beyond-stars.fly.dev/index.html) — Interactive Alcubierre/Lentz/Krasnikov warp metric visualizer, warp drive architectural diagram, propulsion trade-off designer, and star-to-star trajectory simulator.
 - ⚖️ **Newton, Thermodynamics & Space Constraints:** [physics-laws.html](https://ftl-beyond-stars.fly.dev/physics-laws.html) — Newton's Laws of Motion, Laws of Thermodynamics, Tsiolkovsky Rocket Equation simulator, deep-space constraints, and physics architecture diagram.
 - 🚀 **Current Propulsion Technologies:** [propulsion.html](https://ftl-beyond-stars.fly.dev/propulsion.html) — Chemical, Ion/Hall-Effect, Nuclear Thermal/Electric, Laser-Beamed Sails, Fusion, and Antimatter/FTL comparison with propulsion system diagrams.
+- 🎬 **Science Fiction FTL Solutions:** [sci-fi.html](https://ftl-beyond-stars.fly.dev/sci-fi.html) — How Star Trek, Star Wars, Dune, Battlestar Galactica, Interstellar, and The Expanse solve interstellar travel and how each maps to real physics.
 
 ## 💻 Local Development
 
